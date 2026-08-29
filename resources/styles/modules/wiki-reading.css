@@ -1,0 +1,69 @@
+/*
+ * Wiki 阅读排版（对标内置 Markdown 阅读器）
+ *
+ * 背景：用户反馈 Wiki 正文渲染「远不如 Markdown 阅读器」。经调研，阅读器观感优势主要来自
+ *       resources/builtin-apps/markdown-reader/style.css 的排版规则（两端对齐、宽行高、
+ *       标题字距、护眼配色），而非更强的解析能力。
+ * 设计意图：把那套阅读排版迁到 Wiki，作用域限定在 .wiki-article，用 CSS 变量驱动主题色
+ *       （由 WikiPage 容器注入 --wiki-text / --wiki-heading / --wiki-link / --wiki-muted），
+ *       让 light / green / dark / sepia 四主题共享同一套版式只换变量。
+ * 关键约束：
+ *   - 只控版式（间距、行高、字距、对齐、装饰线），具体颜色一律走变量，不写死。
+ *   - 不覆盖 WikiPage 里 themedMdComponents 已用 inline style 精确控制的元素（标题字号、
+ *     代码块、表格、任务列表等），这里只补「阅读体感」层（段落对齐/行高、链接装饰、图片阴影）。
+ *   - 字号由 WikiPage 的 fontSize 状态控制（inline），此处不写死 font-size。
+ */
+
+.wiki-article {
+  --wiki-justify: justify;
+  line-height: 1.85;
+  word-break: break-word;
+  hanging-punctuation: allow-end;
+}
+
+/* 段落：两端对齐 + 宽行高，贴近纸质阅读 */
+.wiki-article p {
+  text-align: var(--wiki-justify);
+  line-height: 1.85;
+}
+
+/* 列表项行高与段落对齐 */
+.wiki-article li {
+  line-height: 1.8;
+}
+
+/* 标题：字距收紧（仅一/二级），更接近书籍排版 */
+.wiki-article h1 {
+  letter-spacing: -0.02em;
+}
+.wiki-article h2 {
+  letter-spacing: -0.01em;
+}
+
+/* 链接：去掉强下划线，改 hover 才出现的细底边线（阅读器风格） */
+.wiki-article a {
+  text-decoration: none !important;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s ease;
+}
+.wiki-article a:hover {
+  border-bottom-color: var(--alice-accent, #4a7fa5);
+}
+
+/* 图片：圆角 + 柔和投影，垂直留白 */
+.wiki-article img {
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  margin: 1.5rem auto;
+}
+
+/* 首段不顶头留白由 WikiPage 容器控制，这里仅确保第一个标题不带额外上边距 */
+.wiki-article > :first-child {
+  margin-top: 0;
+}
+
+/* 强调文本跟随标题色（书籍里 strong 常与标题同色，层次更清晰）
+ * 注意：themedMdComponents 里已用 inline style 设了 ts.heading，这里作为 CSS 层兜底 */
+.wiki-article strong {
+  color: var(--wiki-heading);
+}

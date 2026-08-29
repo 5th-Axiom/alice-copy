@@ -1,0 +1,358 @@
+/* ── Alice Design Tokens ── */
+/* 所有颜色、间距、字号、圆角、阴影、动效的唯一定义源 */
+
+/* ── 色彩变量（浅色 / 默认 — 薄雾 glass）── */
+:root {
+  --alice-bg: #fafaf7; /* 页面整体背景 */
+  --alice-card: rgba(240, 240, 240, 0.5); /* 侧栏/对话列表卡片背景 */
+  --alice-toast-bg: #F0F0F0; /* Toast 提示条背景 */
+  --alice-surface: rgba(238, 238, 238, 0.35); /* 次级面板/浮层底色 */
+  --alice-border: rgba(220, 220, 220, 0.45); /* 通用边框颜色 */
+  --alice-hover: rgba(235, 235, 235, 0.4); /* 元素悬浮态背景色 */
+  --alice-text: #1A1A1A; /* 正文/主要文字颜色 */
+  --alice-muted: #6B6B6B; /* 次要/辅助文字颜色 */
+  /* 侧边栏分类/分组标签专用淡色：从 muted 派生，比次要文字更弱，
+     弱化分组标题视觉权重，让会话标题更突出。各主题无需单独定义，
+     自动跟随该主题的 --alice-muted 变化。 */
+  --alice-label-faint: color-mix(in srgb, var(--alice-muted) 70%, transparent);
+  --alice-accent: #3A3A3A; /* 主强调色（按钮、链接、选中态、新话题按钮） */
+  --alice-accent-text: #ffffff; /* accent 背景上的文字色；深色 accent 用白字，亮色 accent（夜宴）用深字 */
+  --alice-accent-warm: #C9A96E; /* 暖色强调（金色系，用于装饰/徽章/次要强调） */
+  --alice-danger: #B85C5C; /* 危险/删除/错误提示色 */
+  --alice-success: #5A8A6A; /* 成功/在线状态色 */
+  --alice-code-bg: #F2F2F2; /* 代码块背景色 */
+  /* 左下导航坞：共享 2×3 结构，各主题只替换材质色温。 */
+  --alice-nav-dock-bg: rgba(255, 255, 255, 0.84);
+  --alice-nav-dock-border: rgba(255, 255, 255, 0.72);
+  --alice-nav-dock-shadow: 0 4px 18px rgba(45, 50, 58, 0.08);
+  --alice-warning: 249 115 22; /* 警告色（RGB 三值格式，配合 alpha 使用） */
+  --alice-caution: 217 119 6; /* 注意色（RGB 三值格式） */
+  --alice-caution-deep: 180 90 0; /* 深色注意色（RGB 三值格式） */
+
+  /* ── IDE 面板变量（薄雾 glass 默认：半透明，透出父容器毛玻璃）── */
+  --color-bg-primary:   rgba(248, 248, 248, 0.3); /* IDE 面板主背景 */
+  --color-bg-secondary: rgba(240, 240, 240, 0.35); /* IDE 面板次级背景 */
+  --color-bg-tertiary:  rgba(220, 220, 220, 0.4); /* IDE 面板第三层背景 */
+  --color-text-primary:   #1A1A1A; /* IDE 面板主要文字 */
+  --color-text-secondary: #4A4A4A; /* IDE 面板次要文字 */
+  --color-text-tertiary:  #8A8A8A; /* IDE 面板辅助文字 */
+  --color-border:  rgba(220, 220, 220, 0.4); /* IDE 面板边框色 */
+  --color-accent:  #5B8FB9; /* IDE 面板强调色（选中/高亮） */
+  --color-icon-folder: #7BAFD4; /* IDE 文件夹图标色 */
+  --color-icon-code:   #C9813A; /* IDE 代码文件图标色 */
+  --color-icon-image:  #5A9A6A; /* IDE 图片文件图标色 */
+
+  /* ── 布局尺寸 ── */
+  --alice-sidebar-w: 240px; /* 侧栏展开宽度 */
+  --alice-sidebar-collapsed-w: 48px; /* 侧栏收起宽度 */
+  --alice-content-max-w: 48rem; /* 内容区最大宽度 */
+  --alice-bubble-max-w: 36rem; /* 聊天气泡最大宽度 */
+  --alice-titlebar-h: 40px; /* 标题栏高度 */
+  --alice-input-min-h: 69px; /* 输入框最小高度 */
+
+  /* ── 间距 ── */
+  --alice-chat-px: 16px; /* 聊天区域水平内边距 */
+  --alice-chat-py: 24px; /* 聊天区域垂直内边距 */
+  --alice-bubble-px: 16px; /* 聊天气泡水平内边距 */
+  --alice-bubble-py: 12px; /* 聊天气泡垂直内边距 */
+  --alice-msg-gap: 4px; /* 同角色连续消息之间间距 */
+  --alice-msg-group-gap: 16px; /* 角色切换时的消息组间距 */
+  --alice-card-px: 16px; /* 卡片水平内边距 */
+  --alice-card-py: 12px; /* 卡片垂直内边距 */
+  --alice-space-tight: 6px; /* 紧凑间距 */
+  --alice-space-normal: 12px; /* 标准间距 */
+  --alice-space-loose: 20px; /* 宽松间距 */
+
+  /* ── 毛玻璃 & 阴影 ── */
+  --alice-blur: 10px; /* 毛玻璃模糊度 */
+  --alice-blur-nav: 8px; /* 导航栏模糊度 */
+  --alice-shadow-subtle: 0 1px 2px rgba(0,0,0,0.02); /* 最轻阴影（微浮起） */
+  --alice-shadow-card: 0 1px 3px rgba(0,0,0,0.03), 0 1px 2px rgba(0,0,0,0.02); /* 卡片默认阴影 */
+  --alice-shadow-card-hover: 0 4px 12px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.03); /* 卡片悬浮阴影 */
+  --alice-shadow-float: 0 8px 24px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04); /* 浮层/弹出层阴影 */
+  --alice-shadow-elevated: 0 12px 32px rgba(0,0,0,0.10), 0 4px 12px rgba(0,0,0,0.05); /* 高层级悬浮阴影（模态框/下拉菜单） */
+
+  /* ── 字号（5 级语义） ── */
+  --alice-font-size: 14px; /* 正文基础字号 */
+  --alice-text-caption: 11px; /* 最小说明文字字号 */
+  --alice-text-body-sm: 13px; /* 次要正文字号 */
+  --alice-text-body: var(--alice-font-size); /* 正文字号（跟随基础字号） */
+  --alice-text-title: 16px; /* 标题字号 */
+  --alice-text-heading: 20px; /* 大标题字号 */
+  --alice-font-family: 'Inter', system-ui, -apple-system, sans-serif; /* 全局字体族 */
+
+  /* ── 圆角（3 档语义） ── */
+  --alice-radius-sm: 8px; /* 小圆角（按钮、输入框、标签） */
+  --alice-radius-md: 12px; /* 中圆角（卡片、气泡） */
+  --alice-radius-lg: 16px; /* 大圆角（面板、模态框） */
+  --alice-radius: 16px; /* 通用圆角（默认值） */
+
+  /* ── 动效 ── */
+  --alice-transition-fast: 120ms; /* 快速动效时长（悬浮、按压反馈） */
+  --alice-transition-normal: 180ms; /* 标准动效时长（展开、切换） */
+  --alice-anim-distance: 6px; /* 动画位移距离（入场/出场偏移量） */
+}
+
+/* ── 金阁导航坞材质 ──
+ * 背景：金阁主体 token 仍由 vibrancy.css 维护，本段只补充跨主题导航坞契约。
+ * 设计意图：使用暖象牙白承载六个入口，激活色继续复用既有暖金 accent。
+ * 关键约束：不改变金阁现有页面、侧栏与内容区颜色。
+ */
+.theme-solid {
+  --alice-nav-dock-bg: rgba(255, 252, 246, 0.94);
+  --alice-nav-dock-border: rgba(184, 151, 106, 0.18);
+  --alice-nav-dock-shadow: 0 4px 18px rgba(112, 84, 50, 0.10);
+}
+
+/* ── 暗黑模式色彩 ── */
+.theme-dark {
+  --alice-bg: #1A1B1E;
+  --alice-card: #2A2B30;
+  --alice-toast-bg: #2A2B30;
+  --alice-surface: #2A2B30;
+  --alice-border: #333438;
+  --alice-hover: #2E2F34;
+  --alice-text: #E8E6E3;
+  --alice-muted: #9A9590;
+  --alice-accent: #D4B878;
+  --alice-accent-text: #3A2E1A; /* 夜宴金色 accent 背景上用深棕色文字，确保对比度 */
+  --alice-accent-warm: #D4B878;
+  --alice-danger: #D07070;
+  --alice-code-bg: #2A2B30;
+  --alice-success: #70A880;
+  --alice-nav-dock-bg: rgba(42, 43, 48, 0.94);
+  --alice-nav-dock-border: rgba(255, 255, 255, 0.09);
+  --alice-nav-dock-shadow: 0 6px 20px rgba(0, 0, 0, 0.30);
+  --alice-warning: 251 146 60;
+  --alice-caution: 251 191 36;
+  --alice-caution-deep: 245 158 11;
+
+  /* IDE 面板变量（夜宴 暗色，仿 VSCode Dark+） */
+  --color-bg-primary:   #1E1E1E;
+  --color-bg-secondary: #252526;
+  --color-bg-tertiary:  #37373D;
+  --color-text-primary:   #D4D4D4;
+  --color-text-secondary: #CCCCCC;
+  --color-text-tertiary:  #858585;
+  --color-border:  #3C3C3C;
+  --color-accent:  #569CD6;
+  --color-icon-folder: #C5A028;
+  --color-icon-code:   #CE9178;
+  --color-icon-image:  #6A9955;
+
+  /* 暗色模式阴影 */
+  --alice-shadow-subtle: 0 1px 2px rgba(0,0,0,0.15);
+  --alice-shadow-card: 0 1px 3px rgba(0,0,0,0.2), 0 1px 2px rgba(0,0,0,0.15);
+  --alice-shadow-card-hover: 0 4px 12px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.2);
+  --alice-shadow-float: 0 8px 24px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.25);
+  --alice-shadow-elevated: 0 12px 32px rgba(0,0,0,0.5), 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* ── 塔罗夜（会话级氛围主题，PRD_TarotDeckDatabase §11.13）──
+   不出现在设置的主题列表里：由塔罗抽牌仪式触发、随会话切换淡入淡出，
+   基调是深紫星夜 + 琥珀金强调，与水彩牌面的金色描边同源。 */
+.theme-tarot {
+  --alice-bg: #171226;
+  --alice-card: #221A38;
+  --alice-toast-bg: #221A38;
+  --alice-surface: #201936;
+  --alice-border: rgba(168, 148, 224, 0.18);
+  --alice-hover: #2A2145;
+  --alice-text: #EDE8FB;
+  --alice-muted: #9C93B8;
+  --alice-accent: #E8C87A;
+  --alice-accent-text: #3A2E1A; /* 琥珀金 accent 上用深棕文字，对比度同夜宴 */
+  --alice-accent-warm: #E8C87A;
+  --alice-danger: #D07070;
+  --alice-code-bg: #241C3D;
+  --alice-success: #70A880;
+  --alice-nav-dock-bg: rgba(34, 26, 56, 0.94);
+  --alice-nav-dock-border: rgba(232, 200, 122, 0.14);
+  --alice-nav-dock-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --alice-warning: 251 146 60;
+  --alice-caution: 251 191 36;
+  --alice-caution-deep: 245 158 11;
+
+  /* IDE 面板变量：沿用暗色布局，换紫底 */
+  --color-bg-primary:   #1B1530;
+  --color-bg-secondary: #201936;
+  --color-bg-tertiary:  #2C2349;
+  --color-text-primary:   #D9D2EE;
+  --color-text-secondary: #C4BCDD;
+  --color-text-tertiary:  #877FA3;
+  --color-border:  #352B57;
+  --color-accent:  #B49BE8;
+  --color-icon-folder: #C5A028;
+  --color-icon-code:   #CE9178;
+  --color-icon-image:  #6A9955;
+
+  /* 暗色系阴影 */
+  --alice-shadow-subtle: 0 1px 2px rgba(0,0,0,0.15);
+  --alice-shadow-card: 0 1px 3px rgba(0,0,0,0.2), 0 1px 2px rgba(0,0,0,0.15);
+  --alice-shadow-card-hover: 0 4px 12px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.2);
+  --alice-shadow-float: 0 8px 24px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.25);
+  --alice-shadow-elevated: 0 12px 32px rgba(0,0,0,0.5), 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* 金色 accent（夜宴 / 塔罗夜）上的实心底按钮：文字与图标走 --alice-accent-text（深棕）。
+   不含 bg-alice-accent/10 这类半透明底——那是选中浅底，仍用 accent 色文字。
+
+   影响面提醒（BUG-TAROT-006/007）：这条选择器特异度 (0,2,0) 压得过 Tailwind 单类
+   .text-white，所以全仓约 123 处「实心金底 + 白字」的主按钮在这两个主题下都会改走深棕。
+   这是有意为之：夜宴的 accent 是 #D4B878，白字压上去只有约 1.9:1 对比度，本来就看不清；
+   深棕约 8:1。要单独保留白字的按钮，在该按钮上写显式色值覆盖，别放宽这条规则。 */
+.theme-dark .bg-alice-accent,
+.theme-tarot .bg-alice-accent {
+  color: var(--alice-accent-text);
+}
+
+/* ── 青绿护眼模式色彩 ── */
+.theme-green {
+  --alice-bg: #EFF5F0;
+  --alice-card: rgba(210, 230, 215, 0.45);
+  --alice-toast-bg: #DCE8DE;
+  --alice-surface: rgba(205, 225, 210, 0.35);
+  --alice-border: rgba(180, 200, 185, 0.45);
+  --alice-hover: rgba(215, 235, 220, 0.45);
+  --alice-text: #1A2E1E;
+  --alice-muted: #5A6E5E;
+  --alice-accent: #4A9B7F;
+  --alice-accent-warm: #A8946A;
+  --alice-danger: #B85C5C;
+  --alice-success: #4A8A5A;
+  --alice-code-bg: #E0EBE2;
+  --alice-nav-dock-bg: rgba(248, 252, 249, 0.90);
+  --alice-nav-dock-border: rgba(74, 155, 127, 0.16);
+  --alice-nav-dock-shadow: 0 4px 18px rgba(48, 92, 67, 0.09);
+  --alice-warning: 249 115 22;
+  --alice-caution: 217 119 6;
+  --alice-caution-deep: 180 90 0;
+
+  /* IDE 面板变量（青绿护眼） */
+  --color-bg-primary:   rgba(230, 242, 232, 0.35);
+  --color-bg-secondary: rgba(218, 234, 222, 0.4);
+  --color-bg-tertiary:  rgba(195, 215, 200, 0.45);
+  --color-text-primary:   #1A2E1E;
+  --color-text-secondary: #3A4E3E;
+  --color-text-tertiary:  #7A8E7E;
+  --color-border:  rgba(180, 200, 185, 0.4);
+  --color-accent:  #4A9B7F;
+  --color-icon-folder: #7A9A60;
+  --color-icon-code:   #5A8B70;
+  --color-icon-image:  #6A9955;
+}
+
+/* ── 蓝调主题色彩（清新天蓝） ── */
+.theme-champagne {
+  --alice-bg: #EFF4F9;
+  --alice-card: rgba(210, 225, 240, 0.45);
+  --alice-toast-bg: #DCE8F2;
+  --alice-surface: rgba(205, 222, 238, 0.35);
+  --alice-border: rgba(180, 200, 220, 0.45);
+  --alice-hover: rgba(218, 232, 245, 0.45);
+  --alice-text: #1A2230;
+  --alice-muted: #5A6A7A;
+  --alice-accent: #4A8EC2;
+  --alice-accent-warm: #A8946A;
+  --alice-danger: #B85C5C;
+  --alice-success: #5A8A6A;
+  --alice-code-bg: #DCE8F2;
+  --alice-nav-dock-bg: rgba(248, 251, 255, 0.90);
+  --alice-nav-dock-border: rgba(74, 142, 194, 0.16);
+  --alice-nav-dock-shadow: 0 4px 18px rgba(48, 79, 112, 0.09);
+  --alice-warning: 249 115 22;
+  --alice-caution: 217 119 6;
+  --alice-caution-deep: 180 90 0;
+
+  --color-bg-primary:   rgba(228, 238, 248, 0.35);
+  --color-bg-secondary: rgba(218, 230, 242, 0.4);
+  --color-bg-tertiary:  rgba(195, 212, 230, 0.45);
+  --color-text-primary:   #1A2230;
+  --color-text-secondary: #3A4A5A;
+  --color-text-tertiary:  #7A8A9A;
+  --color-border:  rgba(180, 200, 220, 0.4);
+  --color-accent:  #4A8EC2;
+  --color-icon-folder: #5A8AB0;
+  --color-icon-code:   #4A7AA0;
+  --color-icon-image:  #6A9A60;
+}
+
+/* ── 梦境薰衣草紫主题色彩 ── */
+.theme-lavender {
+  --alice-bg: #F3F0F8;
+  --alice-card: rgba(225, 218, 238, 0.45);
+  --alice-toast-bg: #E4DEF0;
+  --alice-surface: rgba(220, 212, 235, 0.35);
+  --alice-border: rgba(200, 190, 218, 0.45);
+  --alice-hover: rgba(230, 224, 242, 0.45);
+  --alice-text: #221E2E;
+  --alice-muted: #6A6278;
+  --alice-accent: #8B6AAE;
+  --alice-accent-warm: #A8946A;
+  --alice-danger: #B85C5C;
+  --alice-success: #5A8A6A;
+  --alice-code-bg: #E4DEF0;
+  --alice-nav-dock-bg: rgba(252, 250, 255, 0.90);
+  --alice-nav-dock-border: rgba(139, 106, 174, 0.16);
+  --alice-nav-dock-shadow: 0 4px 18px rgba(82, 59, 105, 0.09);
+  --alice-warning: 249 115 22;
+  --alice-caution: 217 119 6;
+  --alice-caution-deep: 180 90 0;
+
+  --color-bg-primary:   rgba(238, 232, 248, 0.35);
+  --color-bg-secondary: rgba(228, 220, 242, 0.4);
+  --color-bg-tertiary:  rgba(210, 200, 228, 0.45);
+  --color-text-primary:   #221E2E;
+  --color-text-secondary: #3E3A4E;
+  --color-text-tertiary:  #8A8298;
+  --color-border:  rgba(200, 190, 218, 0.4);
+  --color-accent:  #8B6AAE;
+  --color-icon-folder: #9A7AB8;
+  --color-icon-code:   #7A6A98;
+  --color-icon-image:  #6A8A6A;
+}
+
+/* ── 玫瑰金主题色彩 ── */
+.theme-rosegold {
+  --alice-bg: #F8F0F0;
+  --alice-card: rgba(238, 218, 220, 0.45);
+  --alice-toast-bg: #EDDCDE;
+  --alice-surface: rgba(235, 215, 218, 0.35);
+  --alice-border: rgba(215, 190, 195, 0.45);
+  --alice-hover: rgba(240, 225, 228, 0.45);
+  --alice-text: #2E1E22;
+  --alice-muted: #7A6268;
+  --alice-accent: #C08088;
+  --alice-accent-warm: #B8976A;
+  --alice-danger: #B85C5C;
+  --alice-success: #6A8A6A;
+  --alice-code-bg: #EDDCDE;
+  --alice-nav-dock-bg: rgba(255, 250, 251, 0.90);
+  --alice-nav-dock-border: rgba(192, 128, 136, 0.16);
+  --alice-nav-dock-shadow: 0 4px 18px rgba(112, 66, 73, 0.09);
+  --alice-warning: 249 115 22;
+  --alice-caution: 217 119 6;
+  --alice-caution-deep: 180 90 0;
+
+  --color-bg-primary:   rgba(245, 232, 234, 0.35);
+  --color-bg-secondary: rgba(238, 222, 225, 0.4);
+  --color-bg-tertiary:  rgba(220, 200, 205, 0.45);
+  --color-text-primary:   #2E1E22;
+  --color-text-secondary: #4E3A3E;
+  --color-text-tertiary:  #8A7A80;
+  --color-border:  rgba(215, 190, 195, 0.4);
+  --color-accent:  #C08088;
+  --color-icon-folder: #B08A70;
+  --color-icon-code:   #9A7078;
+  --color-icon-image:  #7A8A6A;
+}
+
+
+
+/* ── AI 可调字号：聊天区域统一跟随 --alice-font-size ── */
+/* 聊天消息区域的字体规则，让所有聊天文本响应用户在设置中调节的字号 */
+.chat-font {
+  font-size: var(--alice-font-size) !important;
+  line-height: 1.8;
+  letter-spacing: 0.015em;
+}

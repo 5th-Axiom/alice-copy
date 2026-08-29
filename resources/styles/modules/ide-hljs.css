@@ -1,0 +1,80 @@
+/* ── IDE 代码高亮：暗色主题下覆盖 hljs 为 VSCode Dark+ 风格 ──
+ * 用途：暗色模式下代码块的语法高亮配色
+ * 作用域：.theme-dark 下所有 .hljs token
+ * 亮色模式使用 hljs 自带主题，无需额外覆盖
+ */
+
+/* hljs 容器基底：透明背景 + 浅灰文字 */
+.theme-dark .hljs {
+  background: transparent;
+  color: #D4D4D4;
+}
+
+/* 关键字 / 标签名：蓝色 #569CD6 */
+.theme-dark .hljs-keyword,
+.theme-dark .hljs-selector-tag,
+.theme-dark .hljs-built_in,
+.theme-dark .hljs-name,
+.theme-dark .hljs-tag { color: #569CD6; }
+
+/* 字符串 / 属性值：暖橙 #CE9178 */
+.theme-dark .hljs-string,
+.theme-dark .hljs-attr,
+.theme-dark .hljs-selector-attr,
+.theme-dark .hljs-meta-string { color: #CE9178; }
+
+/* 数字 / 布尔字面量：浅绿 #B5CEA8 */
+.theme-dark .hljs-number,
+.theme-dark .hljs-literal { color: #B5CEA8; }
+
+/* 注释 / 引用：灰绿斜体 #6A9955 */
+.theme-dark .hljs-comment,
+.theme-dark .hljs-quote { color: #6A9955; font-style: italic; }
+
+/* 变量 / 模板变量：浅蓝 #9CDCFE */
+.theme-dark .hljs-variable,
+.theme-dark .hljs-template-variable { color: #9CDCFE; }
+
+/* 类型 / 类名：青绿 #4EC9B0 */
+.theme-dark .hljs-type,
+.theme-dark .hljs-class .hljs-title { color: #4EC9B0; }
+
+/* 函数名：淡黄 #DCDCAA */
+.theme-dark .hljs-function,
+.theme-dark .hljs-title.hljs-function { color: #DCDCAA; }
+
+/* 函数参数：浅蓝 */
+.theme-dark .hljs-params { color: #9CDCFE; }
+
+/* 正则表达式：暗红 */
+.theme-dark .hljs-regexp { color: #D16969; }
+
+/* Symbol：暖橙 */
+.theme-dark .hljs-symbol { color: #CE9178; }
+
+/* diff 新增行：绿字 + 深绿背景 */
+.theme-dark .hljs-addition { color: #B5CEA8; background: #1c3a1c; }
+
+/* diff 删除行：橙字 + 深红背景 */
+.theme-dark .hljs-deletion { color: #CE9178; background: #3a1c1c; }
+
+/* 元信息 / 替换表达式 */
+.theme-dark .hljs-meta { color: #9CDCFE; }
+.theme-dark .hljs-subst { color: #D4D4D4; }
+
+/* Markdown 内强调 / 加粗 / 列表项 / 链接 / 章节标题 */
+.theme-dark .hljs-emphasis { color: #D4D4D4; font-style: italic; }
+.theme-dark .hljs-strong { color: #D4D4D4; font-weight: bold; }
+.theme-dark .hljs-bullet { color: #569CD6; }
+.theme-dark .hljs-link { color: #9CDCFE; }
+.theme-dark .hljs-section { color: #569CD6; }
+
+/* CSS 选择器 class/id：土黄 #D7BA7D */
+.theme-dark .hljs-selector-class,
+.theme-dark .hljs-selector-id { color: #D7BA7D; }
+
+/* pre>code 容器文字色兜底 */
+.theme-dark pre code.hljs { color: #D4D4D4; }
+
+/* 兜底：GitHub 浅色主题中任何未被上面覆盖的 hljs token，在暗色下使用基底色 */
+.theme-dark .hljs [class^="hljs-"] { color: inherit; }

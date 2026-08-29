@@ -1,0 +1,4 @@
+/* Tailwind CSS 入口：引入基础层、组件层和工具类层 */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

@@ -1,0 +1,96 @@
+/* ── 弹出菜单主题色覆写 ──
+   弹出菜单脱离主内容层渲染，需要独立声明不透明背景色和 token，
+   防止继承半透明主题导致底色穿透。每个主题各一套覆写。 */
+
+/* 默认亮色主题 token 覆写 */
+.popup-menu {
+  --alice-bg: #fafaf7;
+  --alice-card: #F0F0F0;
+  --alice-surface: #E8E8E8;
+  --alice-border: rgba(220, 220, 220, 0.65);
+  --alice-hover: #E5E5E5;
+  --alice-text: #1A1A1A;
+  --alice-muted: #6B6B6B;
+  --alice-accent: #3A3A3A;
+  background-color: #F0F0F0 !important;
+}
+/* 暗色主题覆写 */
+.theme-dark .popup-menu,
+.popup-menu.theme-dark {
+  --alice-bg: #1A1B1E;
+  --alice-card: #222327;
+  --alice-surface: #2A2B30;
+  --alice-border: #232428;
+  --alice-hover: #2E2F34;
+  --alice-text: #E8E6E3;
+  --alice-muted: #9A9590;
+  --alice-accent: #D4B878;
+  background-color: #222327 !important;
+  color: #E8E6E3;
+  border-color: #232428 !important;
+}
+/* 不透明亮色主题覆写 */
+.theme-solid .popup-menu,
+.popup-menu.theme-solid {
+  --alice-accent: #B8976A;
+  --alice-card: #F5F3EE;
+  --alice-surface: #F4F2EE;
+  --alice-border: #EBE8E1;
+  background-color: #F5F3EE !important;
+}
+/* 青绿主题覆写 */
+.theme-green .popup-menu,
+.popup-menu.theme-green {
+  --alice-bg: #EFF5F0;
+  --alice-card: #E4EDE6;
+  --alice-surface: #DCE8DE;
+  --alice-border: rgba(180, 200, 185, 0.6);
+  --alice-hover: #D5E2D8;
+  --alice-text: #1A2E1E;
+  --alice-muted: #5A6E5E;
+  --alice-accent: #4A9B7F;
+  background-color: #E4EDE6 !important;
+  color: #1A2E1E;
+}
+/* 蓝调主题覆写 */
+.theme-champagne .popup-menu,
+.popup-menu.theme-champagne {
+  --alice-bg: #EFF4F9;
+  --alice-card: #DCE8F2;
+  --alice-surface: #D2DFEC;
+  --alice-border: rgba(180, 200, 220, 0.6);
+  --alice-hover: #D0DEF0;
+  --alice-text: #1A2230;
+  --alice-muted: #5A6A7A;
+  --alice-accent: #4A8EC2;
+  background-color: #DCE8F2 !important;
+  color: #1A2230;
+}
+/* 梦境主题覆写 */
+.theme-lavender .popup-menu,
+.popup-menu.theme-lavender {
+  --alice-bg: #F3F0F8;
+  --alice-card: #E4DEF0;
+  --alice-surface: #DCD5EA;
+  --alice-border: rgba(200, 190, 218, 0.6);
+  --alice-hover: #D8D0E8;
+  --alice-text: #221E2E;
+  --alice-muted: #6A6278;
+  --alice-accent: #8B6AAE;
+  background-color: #E4DEF0 !important;
+  color: #221E2E;
+}
+/* 玫瑰金主题覆写 */
+.theme-rosegold .popup-menu,
+.popup-menu.theme-rosegold {
+  --alice-bg: #F8F0F0;
+  --alice-card: #EDDCDE;
+  --alice-surface: #E5D4D7;
+  --alice-border: rgba(215, 190, 195, 0.6);
+  --alice-hover: #E2D0D4;
+  --alice-text: #2E1E22;
+  --alice-muted: #7A6268;
+  --alice-accent: #C08088;
+  background-color: #EDDCDE !important;
+  color: #2E1E22;
+}

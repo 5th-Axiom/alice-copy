@@ -1,0 +1,214 @@
+/*
+ * Alice 全局样式入口
+ * 所有样式按职责拆分到独立文件，此文件仅做 @import 编排。
+ * 加载顺序很重要：tokens → reset → layout → components → modules → dark-overrides
+ */
+
+/* 1. Tailwind 基础 */
+@import './base/tailwind.css'; /* base/components/utilities 三层注入 */
+
+/* 2. 设计变量（必须最先，所有模块依赖） */
+@import './base/tokens.css'; /* 颜色、间距、字号、圆角、阴影、动效变量 */
+
+/* 3. 全局重置 */
+@import './base/reset.css'; /* 盒模型、选中行为、字体渲染、拖拽区域 */
+@import './base/scrollbar.css'; /* 极细半透明滚动条 */
+
+/* 4. 布局层（vibrancy + nav） */
+@import './layout/vibrancy.css'; /* macOS Tahoe 毛玻璃双面板布局 */
+@import './layout/chat-nav.css'; /* 消息导航条（贴右侧 hover 滑出） */
+
+/* 5. 通用组件 */
+@import './components/modal.css'; /* 模态框动画与遮罩 */
+@import './components/popup-menu.css'; /* 弹出菜单（强制不透明背景） */
+@import './components/code-block.css'; /* 代码块、Mermaid 图表、流式渲染动效 */
+@import './components/brainstorm.css'; /* 脑暴模式光弧动画与参与者卡片样式 */
+@import './components/interview.css'; /* 梳理模式横幅与视觉提示（蓝氛围） */
+@import './components/probe.css'; /* 追问模式视觉氛围（红氛围） */
+@import './components/distill.css'; /* 萃取模式视觉氛围（青绿氛围） */
+@import './components/theme-picker.css'; /* 正式设置页主题选择卡 */
+@import './components/theme-material-playground.css'; /* PlayGround 主题质感实验台（严格局部作用域） */
+
+/* 6. 业务模块（顺序无关） */
+@import './modules/chat.css'; /* 聊天页划词模糊块 */
+@import './modules/letters.css'; /* 信箱/思绪/读书笔记共用面板色彩 */
+@import './modules/thoughts.css'; /* 思绪面板 Markdown 排版 */
+@import './modules/diary.css'; /* 日记信纸配色 */
+@import './modules/moments.css'; /* 朋友圈动态卡片 & Persona */
+@import './modules/ephemeral.css'; /* 临时话题横幅/图标/标签 */
+@import './modules/subagent.css'; /* SubAgent 卡片暗色适配 */
+@import './modules/provider-card.css'; /* 模型供应商设置卡片 */
+@import './modules/ide-markdown.css'; /* AI 对话气泡 Markdown 排版 */
+@import './modules/ide-hljs.css'; /* 暗色代码高亮（VSCode Dark+ 风格） */
+@import './modules/wiki-reading.css'; /* Wiki 阅读排版（对标 Markdown 阅读器：两端对齐/宽行高/字距） */
+@import './modules/editor-review.css'; /* 编辑器审稿：inline diff / 审查侧栏 / 冲突横幅 */
+
+/* 7. 暗色全局桥（必须最后，覆盖前面所有） */
+@import './modules/dark-overrides.css'; /* 暗黑模式全局覆盖层 */
+
+/* 狼人杀开局覆盖层进度文案淡入：key 变化重挂载时由该动画驱动入场过渡 */
+@keyframes ww-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 狼人杀座位 hover tips 专用淡入：仅动 opacity + translateY。
+   背景：tips 外层容器用 transform: translateX(-50%) 做水平居中，若动画 keyframe 里也写 transform
+   （如 ww-fade-in 的 translateY），会整体覆盖掉外层的 translateX(-50%)，导致动画期间 tips 失去水平居中、
+   从父中线向右展开，结束瞬间又跳回居中（用户反馈「先在右边再闪到中间」）。
+   故把动画放在内层独立元素上、外层只负责定位，二者 transform 不冲突。 */
+@keyframes ww-tip-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 狼人杀投票出局动画：头像叠加红色遮罩 + 扩散脉冲，1.5s 引擎 sleep 等待期内播完 */
+@keyframes werewolf-eliminated {
+  0%   { opacity: 0; transform: scale(0.7); }
+  20%  { opacity: 1; transform: scale(1.1); }
+  40%  { transform: scale(0.95); }
+  60%  { transform: scale(1.05); }
+  80%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 0.8; transform: scale(1); }
+}
+
+/* 狼人杀圆桌中央「当前发言者」过场卡头像脉冲：呼吸式光环，强调「现在轮到 TA」 */
+@keyframes speakerPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(251,191,36,0.35); transform: scale(1); }
+  50%      { box-shadow: 0 0 34px rgba(251,191,36,0.65); transform: scale(1.05); }
+}
+
+/* 白天发言「下一位」按钮的 5s 自动翻页进度环：stroke-dashoffset 从满（周长 2πr≈50.27）走到 0。
+   纯 CSS 驱动，避免每帧 setState 触发整树重渲染撑爆 tile 合成内存（界面错乱根因）。 */
+@keyframes wwGateRing {
+  from { stroke-dashoffset: 50.27; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* ── 狼人杀对局结算页（GameReview）氛围动画 ─────────────────────────── */
+/* 标题图落入：从上方略放大淡入，带回弹，营造「揭晓」的仪式感 */
+@keyframes wwResultTitleIn {
+  0%   { opacity: 0; transform: translateY(-18px) scale(0.86); }
+  60%  { opacity: 1; transform: translateY(4px) scale(1.04); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* 结果文字/身份上浮淡入 */
+@keyframes wwResultRise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+/* 顶部光晕呼吸：胜利金光 / 失败冷光的底座光晕缓慢明暗 */
+@keyframes wwResultGlow {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50%      { opacity: 0.9; transform: scale(1.06); }
+}
+/* 金色粒子飘落：胜利时从屏幕外上方洒落、落到屏幕外下方消失。
+   起点 translateY 为负（容器上方视野外诞生）、终点远超容器高度（视野外消亡），
+   配合两端透明度淡入淡出，让用户看不到粒子凭空出现/凭空消失，只见中段缓缓飘落的金沙。
+   --fall-x 控制各粒子的横向漂移幅度，--drift 由内联随机给定。 */
+@keyframes wwResultFall {
+  0%   { opacity: 0; transform: translate(0, -80px) scale(var(--p-scale, 1)); }
+  8%   { opacity: var(--p-opacity, 0.9); }
+  88%  { opacity: var(--p-opacity, 0.9); }
+  100% { opacity: 0; transform: translate(var(--p-drift, 0px), 360px) scale(var(--p-scale, 1)); }
+}
+/* 横幅扫光：一道高光从左到右掠过标题底座 */
+@keyframes wwResultSheen {
+  0%   { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+/* 掼蛋：强力牌型（炸弹/火箭/同花顺/钢板）出牌时的特效图片动画。
+   从 0 → 放大弹入 → 微缩回弹 → 保持 → 淡出。约 1.2s 一轮，只播一次。 */
+@keyframes gdComboFx {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  20%  { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  35%  { opacity: 1; transform: translate(-50%, -50%) scale(0.95); }
+  50%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  85%  { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.1); }
+}
+.animate-combo-fx {
+  animation: gdComboFx 1.2s ease-out forwards;
+}
+
+/*
+ * 塔罗夜主题的进出过渡（2026-08-19 02:45 定稿）：已回归 App.tsx 内联的深紫幕布
+ * ——幕布 320ms 落下 → 幕后瞬时换主题类 → 640ms 掀开。此前的整窗 View Transition
+ * 交叉渐变（tarotThemeOld/New 快照动画）被裁「还不如之前开一个小小遮罩渐变过去
+ * 好看」，对应 CSS 已随之移除；会话切换的 session-chat 快照渐变（下方）不受影响。
+ */
+
+/* 对话区快照组命名：会话切换动画只作用于对话区（root 静止，侧栏纹丝不动） */
+.chat-session-vt {
+  view-transition-name: session-chat;
+}
+
+/*
+ * 会话切换的页面快照渐变（浏览器式切页：目标会话数据就绪后才提交切换，
+ * 前后两张快照都是完整正确的画面）。动画只作用于对话区自己的快照组
+ * （ChatPage 容器的 view-transition-name: session-chat）：旧画面原地淡出、
+ * 新画面自下方 10px 淡入归位，构成克制的视差感。root 组（侧栏、标题栏）
+ * 不播任何动画、瞬时换新——初版把动画放在 root 上，整窗快照带着侧栏一起
+ * 上浮，真机裁决「为什么切换会话，左边还会抖动」。
+ * 时长比塔罗夜短：切会话是高频操作，节奏要轻快不粘手。
+ */
+/*
+ * ⚠️ root 静止的正确写法：View Transition 的新旧快照默认带
+ * mix-blend-mode: plus-lighter（加色混合），若只写 animation: none，
+ * 两张全不透明快照颜色相加会让整窗在过渡期间爆白（2026-08-19 02:16 真机事故
+ * 「现在页面全是 bug」）。必须同时改回普通混合并隐藏旧快照，root 才是瞬时换新。
+ */
+html.session-view-transition::view-transition-old(root),
+html.session-view-transition::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.session-view-transition::view-transition-old(root) {
+  opacity: 0;
+}
+
+html.session-view-transition::view-transition-old(session-chat) {
+  animation: sessionSwitchOld 240ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+html.session-view-transition::view-transition-new(session-chat) {
+  animation: sessionSwitchNew 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sessionSwitchOld {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes sessionSwitchNew {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.session-view-transition::view-transition-old(session-chat),
+  html.session-view-transition::view-transition-new(session-chat) {
+    animation-duration: 1ms;
+  }
+}
+
+/* ── 塔罗夜自动收侧栏后的展开按钮引导 ─────────────────────────────────
+   背景：进夜时会话列表被自动收起，第一次遇到的用户不知道去哪儿把它调回来。
+   设计意图：给左上角展开按钮一段有限次数的琥珀色呼吸（3 个循环即停），
+   与塔罗夜的金色调一致；动画结束自动静默，不做常驻高亮，避免变成噪音。
+   只在前几次进夜时挂这个 class（次数由 appStore.tarotSidebarHintCount 控制）。 */
+@keyframes tarotSidebarHint {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(252, 211, 77, 0); color: inherit; }
+  50%      { box-shadow: 0 0 12px 2px rgba(252, 211, 77, 0.55); color: rgb(253, 230, 138); }
+}
+
+.tarot-sidebar-hint {
+  border-radius: 6px;
+  animation: tarotSidebarHint 0.9s ease-in-out 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarot-sidebar-hint { animation: none; }
+}

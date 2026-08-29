@@ -1,0 +1,811 @@
+/* Alice 纪念漫画纯 UI。
+   背景：进度、交付与阅读三个场景需要共享轻薄平面视觉，同时适配 Alice 的多套主题 token。
+   设计意图：使用低对比边框、纯色表面和克制阴影建立层级，不引入装饰性渐变或高频动效。
+   关键约束：交互焦点必须清晰；图片失败态始终可见；减少动态效果偏好下关闭全部过渡。 */
+
+.memory-comic-card,
+.memory-comic-reader {
+  color: var(--alice-text);
+  font-family: var(--alice-font-family);
+}
+
+.memory-comic-card {
+  width: min(100%, 560px);
+  overflow: hidden;
+  border: 1px solid var(--alice-border);
+  border-radius: var(--alice-radius-lg);
+  background: color-mix(in srgb, var(--alice-bg) 96%, transparent);
+  box-shadow: var(--alice-shadow-card);
+}
+
+.memory-comic-card__header,
+.memory-comic-progress-card__footer,
+.memory-comic-reader__toolbar,
+.memory-comic-reader__details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--alice-space-normal);
+}
+
+.memory-comic-card__header {
+  padding: 16px 16px 12px;
+}
+
+.memory-comic-card__heading,
+.memory-comic-reader__title-group {
+  min-width: 0;
+}
+
+.memory-comic-card__eyebrow {
+  display: block;
+  color: var(--alice-muted);
+  font-size: var(--alice-text-caption);
+  line-height: 1.35;
+}
+
+.memory-comic-card__title {
+  margin: 3px 0 0;
+  overflow: hidden;
+  color: var(--alice-text);
+  font-size: var(--alice-text-title);
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memory-comic-phase {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  max-width: 44%;
+  padding: 5px 8px;
+  overflow: hidden;
+  border: 1px solid var(--alice-border);
+  border-radius: 999px;
+  color: var(--alice-muted);
+  background: var(--alice-surface);
+  font-size: var(--alice-text-caption);
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memory-comic-phase__dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--alice-accent);
+}
+
+.memory-comic-phase--completed .memory-comic-phase__dot {
+  background: var(--alice-success);
+}
+
+.memory-comic-phase--failed .memory-comic-phase__dot,
+.memory-comic-phase--cancelled .memory-comic-phase__dot {
+  background: var(--alice-danger);
+}
+
+.memory-comic-phase--paused .memory-comic-phase__dot {
+  background: var(--alice-accent-warm);
+}
+
+.memory-comic-progress-card__position,
+.memory-comic-progress-card__counts,
+.memory-comic-delivery-card__meta {
+  display: grid;
+  margin: 0;
+}
+
+.memory-comic-progress-card__position {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--alice-border);
+  border-bottom: 1px solid var(--alice-border);
+}
+
+.memory-comic-progress-card__position > div {
+  min-width: 0;
+  padding: 12px 14px;
+}
+
+.memory-comic-progress-card__position > div + div {
+  border-left: 1px solid var(--alice-border);
+}
+
+.memory-comic-progress-card__position dt,
+.memory-comic-progress-card__counts dt,
+.memory-comic-delivery-card__meta dt {
+  overflow: hidden;
+  color: var(--alice-muted);
+  font-size: var(--alice-text-caption);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memory-comic-progress-card__position dd,
+.memory-comic-progress-card__counts dd,
+.memory-comic-delivery-card__meta dd {
+  margin: 4px 0 0;
+  color: var(--alice-text);
+  font-size: var(--alice-text-body-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.memory-comic-progress-card__counts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.memory-comic-progress-card__count {
+  padding: 9px 10px;
+  border: 1px solid var(--alice-border);
+  border-radius: var(--alice-radius-sm);
+  background: var(--alice-surface);
+}
+
+.memory-comic-progress-card__count--complete dd {
+  color: var(--alice-success);
+}
+
+.memory-comic-progress-card__count--retry dd {
+  color: var(--alice-accent-warm);
+}
+
+.memory-comic-progress-card__count--failed dd {
+  color: var(--alice-danger);
+}
+
+.memory-comic-progress-card__footer {
+  align-items: flex-end;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--alice-border);
+}
+
+.memory-comic-progress-card__remaining {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 1px 6px;
+  min-width: 0;
+  color: var(--alice-muted);
+  font-size: var(--alice-text-caption);
+}
+
+.memory-comic-progress-card__remaining strong {
+  grid-column: 2;
+  overflow: hidden;
+  color: var(--alice-text);
+  font-size: var(--alice-text-body-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memory-comic-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.memory-comic-button,
+.memory-comic-icon-button,
+.memory-comic-segmented-control button,
+.memory-comic-reader__nav {
+  appearance: none;
+  border: 1px solid transparent;
+  color: var(--alice-muted);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color var(--alice-transition-fast) ease,
+    background-color var(--alice-transition-fast) ease,
+    border-color var(--alice-transition-fast) ease;
+}
+
+.memory-comic-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 10px;
+  border-color: var(--alice-border);
+  border-radius: var(--alice-radius-sm);
+  background: var(--alice-bg);
+  font-size: var(--alice-text-body-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.memory-comic-button:hover:not(:disabled),
+.memory-comic-icon-button:hover:not(:disabled),
+.memory-comic-segmented-control button:hover:not(:disabled),
+.memory-comic-reader__nav:hover:not(:disabled) {
+  color: var(--alice-text);
+  background: var(--alice-hover);
+}
+
+.memory-comic-button--primary {
+  border-color: var(--alice-accent);
+  color: var(--alice-accent-text);
+  background: var(--alice-accent);
+}
+
+.memory-comic-button--primary:hover:not(:disabled) {
+  color: var(--alice-accent-text);
+  background: color-mix(in srgb, var(--alice-accent) 88%, var(--alice-bg));
+}
+
+.memory-comic-button--danger {
+  color: var(--alice-danger);
+}
+
+.memory-comic-button--danger:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--alice-danger) 35%, transparent);
+  color: var(--alice-danger);
+  background: color-mix(in srgb, var(--alice-danger) 9%, transparent);
+}
+
+.memory-comic-button:disabled,
+.memory-comic-icon-button:disabled,
+.memory-comic-segmented-control button:disabled,
+.memory-comic-reader__nav:disabled {
+  cursor: default;
+  opacity: 0.38;
+}
+
+.memory-comic-button:focus-visible,
+.memory-comic-icon-button:focus-visible,
+.memory-comic-segmented-control button:focus-visible,
+.memory-comic-reader__nav:focus-visible,
+.memory-comic-reader__thumbnails button:focus-visible,
+.memory-comic-reader__panel-hotspot:focus-visible,
+.memory-comic-reader:focus-visible {
+  outline: 2px solid var(--alice-accent);
+  outline-offset: 2px;
+}
+
+.memory-comic-delivery-card {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+}
+
+.memory-comic-delivery-card__cover {
+  min-height: 236px;
+  border-right: 1px solid var(--alice-border);
+  background: var(--alice-surface);
+}
+
+.memory-comic-delivery-card__cover > img,
+.memory-comic-delivery-card__cover > .memory-comic-image-fallback {
+  width: 100%;
+  height: 100%;
+  min-height: 236px;
+}
+
+.memory-comic-delivery-card__cover img {
+  display: block;
+  object-fit: contain;
+}
+
+.memory-comic-image-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 96px;
+  padding: 12px;
+  color: var(--alice-muted);
+  background: var(--alice-surface);
+  font-size: var(--alice-text-caption);
+  text-align: center;
+}
+
+.memory-comic-delivery-card__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 18px 16px 16px;
+}
+
+.memory-comic-delivery-card__copy {
+  min-width: 0;
+}
+
+.memory-comic-delivery-card__mark {
+  color: var(--alice-accent-warm);
+}
+
+.memory-comic-delivery-card__copy .memory-comic-card__title {
+  margin-top: 8px;
+  white-space: normal;
+}
+
+.memory-comic-delivery-card__meta {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.memory-comic-delivery-card__meta > div {
+  padding: 9px 10px;
+  border-radius: var(--alice-radius-sm);
+  background: var(--alice-surface);
+}
+
+.memory-comic-delivery-card__workspace {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: var(--alice-radius-sm);
+  color: var(--alice-muted);
+  background: color-mix(in srgb, var(--alice-surface) 76%, transparent);
+  font-size: var(--alice-text-caption);
+}
+
+.memory-comic-delivery-card__workspace span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memory-comic-delivery-card__actions {
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.memory-comic-reader {
+  --memory-comic-toolbar-height: 54px;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: min(780px, calc(100vh - 80px));
+  min-height: 480px;
+  overflow: hidden;
+  flex-direction: column;
+  border: 1px solid var(--alice-border);
+  border-radius: var(--alice-radius-lg);
+  background: var(--alice-bg);
+  box-shadow: var(--alice-shadow-card);
+}
+
+.memory-comic-reader.is-fullscreen {
+  width: 100vw;
+  height: 100vh;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--alice-bg);
+}
+
+.memory-comic-reader__toolbar {
+  min-height: var(--memory-comic-toolbar-height);
+  flex: 0 0 auto;
+  padding: 9px 12px 9px 16px;
+  border-bottom: 1px solid var(--alice-border);
+}
+
+.memory-comic-reader__title-group h2 {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--alice-text-title);
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memory-comic-reader__title-group span {
+  display: block;
+  margin-top: 2px;
+  color: var(--alice-muted);
+  font-size: var(--alice-text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.memory-comic-reader__tools,
+.memory-comic-segmented-control {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.memory-comic-segmented-control {
+  padding: 3px;
+  border: 1px solid var(--alice-border);
+  border-radius: 10px;
+  background: var(--alice-surface);
+}
+
+.memory-comic-segmented-control button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: var(--alice-text-caption);
+}
+
+.memory-comic-segmented-control button.is-active,
+.memory-comic-icon-button.is-active {
+  color: var(--alice-text);
+  background: var(--alice-bg);
+  box-shadow: var(--alice-shadow-subtle);
+}
+
+.memory-comic-icon-button {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border-radius: var(--alice-radius-sm);
+}
+
+.memory-comic-reader__error {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--alice-danger) 24%, transparent);
+  color: var(--alice-danger);
+  background: color-mix(in srgb, var(--alice-danger) 8%, var(--alice-bg));
+  font-size: var(--alice-text-caption);
+  text-align: center;
+}
+
+.memory-comic-reader__body {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+}
+
+.memory-comic-reader__thumbnails {
+  width: 96px;
+  flex: 0 0 96px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 10px;
+  border-right: 1px solid var(--alice-border);
+  background: var(--alice-surface);
+  scrollbar-width: thin;
+}
+
+.memory-comic-reader__thumbnails button {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0 0 9px;
+  padding: 3px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--alice-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.memory-comic-reader__thumbnails button:hover,
+.memory-comic-reader__thumbnails button.is-active {
+  border-color: var(--alice-border);
+  background: var(--alice-bg);
+}
+
+.memory-comic-reader__thumbnails button.is-active {
+  border-color: var(--alice-accent);
+}
+
+.memory-comic-reader__thumbnails img,
+.memory-comic-reader__thumbnails .memory-comic-image-fallback {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  min-height: 0;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.memory-comic-reader__thumbnails .memory-comic-image-fallback span {
+  display: none;
+}
+
+.memory-comic-reader__thumbnails button > span {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  min-width: 18px;
+  padding: 2px 5px;
+  border-radius: 999px;
+  color: var(--alice-text);
+  background: color-mix(in srgb, var(--alice-bg) 88%, transparent);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.memory-comic-reader__stage {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 22px 54px;
+  background: color-mix(in srgb, var(--alice-surface) 52%, var(--alice-bg));
+  scrollbar-width: thin;
+}
+
+.memory-comic-reader__spread {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.memory-comic-reader__spread--single {
+  max-width: 520px;
+}
+
+.memory-comic-reader__spread--double {
+  max-width: 900px;
+  align-items: flex-start;
+}
+
+.memory-comic-reader__page {
+  position: relative;
+  width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  flex: 1 1 0;
+  aspect-ratio: var(--memory-comic-page-ratio, 2 / 3);
+  border: 1px solid color-mix(in srgb, var(--alice-border) 75%, transparent);
+  border-radius: 4px;
+  background: white;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.07);
+}
+
+.memory-comic-reader__spread--double .memory-comic-reader__page {
+  max-width: 430px;
+}
+
+.memory-comic-reader__page-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.memory-comic-reader__panel-map {
+  position: absolute;
+  inset: 0;
+}
+
+.memory-comic-reader__panel-hotspot {
+  position: absolute;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    border-color var(--alice-transition-fast) ease,
+    background-color var(--alice-transition-fast) ease;
+}
+
+.memory-comic-reader__panel-hotspot:hover,
+.memory-comic-reader__panel-hotspot:focus-visible,
+.memory-comic-reader__panel-hotspot.is-selected {
+  border-color: var(--alice-accent);
+  background: color-mix(in srgb, var(--alice-accent) 8%, transparent);
+}
+
+.memory-comic-reader__nav {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: inline-flex;
+  width: 36px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-color: var(--alice-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--alice-bg) 88%, transparent);
+  box-shadow: var(--alice-shadow-subtle);
+  transform: translateY(-50%);
+}
+
+.memory-comic-reader__nav--previous {
+  left: 10px;
+}
+
+.memory-comic-reader__nav--next {
+  right: 10px;
+}
+
+.memory-comic-reader__details {
+  width: 270px;
+  flex: 0 0 270px;
+  overflow-y: auto;
+  padding: 16px;
+  border-left: 1px solid var(--alice-border);
+  background: var(--alice-bg);
+}
+
+.memory-comic-reader__details-header {
+  align-items: flex-start;
+}
+
+.memory-comic-reader__details-header > div {
+  min-width: 0;
+}
+
+.memory-comic-reader__details-header span {
+  color: var(--alice-muted);
+  font-size: var(--alice-text-caption);
+}
+
+.memory-comic-reader__details-header h3 {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  font-size: var(--alice-text-body);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.memory-comic-reader__details > p {
+  margin: 16px 0 0;
+  color: var(--alice-muted);
+  font-size: var(--alice-text-body-sm);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.memory-comic-reader__edit {
+  width: 100%;
+  margin-top: 20px;
+}
+
+@media (max-width: 900px) {
+  .memory-comic-reader__details {
+    position: absolute;
+    z-index: 4;
+    right: 12px;
+    bottom: 12px;
+    width: min(320px, calc(100% - 24px));
+    max-height: calc(100% - 24px);
+    border: 1px solid var(--alice-border);
+    border-radius: var(--alice-radius-md);
+    box-shadow: var(--alice-shadow-float);
+  }
+
+  .memory-comic-reader__spread--double {
+    min-width: 620px;
+  }
+}
+
+@media (max-width: 680px) {
+  .memory-comic-progress-card__footer,
+  .memory-comic-reader__toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .memory-comic-progress-card__footer .memory-comic-card__actions {
+    justify-content: flex-end;
+  }
+
+  .memory-comic-delivery-card {
+    grid-template-columns: 128px minmax(0, 1fr);
+  }
+
+  .memory-comic-delivery-card__cover,
+  .memory-comic-delivery-card__cover > img,
+  .memory-comic-delivery-card__cover > .memory-comic-image-fallback {
+    min-height: 208px;
+  }
+
+  .memory-comic-reader__tools {
+    justify-content: space-between;
+  }
+
+  .memory-comic-reader__thumbnails {
+    width: 76px;
+    flex-basis: 76px;
+    padding: 8px;
+  }
+
+  .memory-comic-reader__stage {
+    padding-right: 44px;
+    padding-left: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .memory-comic-progress-card__position,
+  .memory-comic-progress-card__counts {
+    grid-template-columns: 1fr;
+  }
+
+  .memory-comic-progress-card__position > div + div {
+    border-top: 1px solid var(--alice-border);
+    border-left: 0;
+  }
+
+  .memory-comic-delivery-card {
+    display: block;
+  }
+
+  .memory-comic-delivery-card__cover {
+    height: 220px;
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--alice-border);
+  }
+
+  .memory-comic-delivery-card__cover > img,
+  .memory-comic-delivery-card__cover > .memory-comic-image-fallback {
+    min-height: 0;
+  }
+
+  .memory-comic-segmented-control button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-comic-button,
+  .memory-comic-icon-button,
+  .memory-comic-segmented-control button,
+  .memory-comic-reader__nav,
+  .memory-comic-reader__panel-hotspot {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}
+
+.memory-comic-tool-card {
+  width: min(100%, 960px);
+}
+
+.memory-comic-tool-card__reader {
+  margin-top: 12px;
+}
+
+.memory-comic-tool-card__notice {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--alice-border);
+  border-radius: var(--alice-radius-sm);
+  color: var(--alice-muted);
+  background: var(--alice-surface);
+  font-size: var(--alice-text-caption);
+}

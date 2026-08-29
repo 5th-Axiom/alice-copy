@@ -1,0 +1,22 @@
+/* 聊天页专属样式 */
+
+/**
+ * 划词模糊块。
+ *
+ * 背景：用户截图分享对话时要遮住隐私段落，此前只能借外部工具打码。
+ * 设计意图：数值与信件、思绪、读书笔记的模糊块保持一致（5px，hover 减到 3px），
+ *   三处交互同源，用户在不同页面之间不需要重新建立预期。
+ * 关键约束：必须 display:inline——它是由 Range 包在文本节点中间的 span，
+ *   一旦变成块级会把整段文字撑断行。cursor:pointer 是给「点一下取消模糊」的暗示，
+ *   划词工具条靠点击落在本元素上来切换到「取消模糊」。
+ */
+.chat-blur-block {
+  filter: blur(5px);
+  cursor: pointer;
+  transition: filter 0.2s ease;
+  border-radius: 2px;
+  display: inline;
+}
+.chat-blur-block:hover {
+  filter: blur(3px);
+}

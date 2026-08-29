@@ -1,0 +1,134 @@
+/* ── 采访模式横幅 ── */
+
+.interview-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--alice-surface);
+  border: 1px solid var(--alice-border);
+  border-radius: var(--alice-radius-md);
+  padding: 10px 16px;
+  margin-bottom: 12px;
+  position: relative;
+  animation: interview-banner-enter 300ms ease;
+  overflow: hidden;
+}
+
+/* 竖线已移除：禁止使用色块左侧竖线设计 */
+
+@keyframes interview-banner-enter {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.interview-banner--done {
+  opacity: 0.85;
+}
+
+/* done 状态无竖线 */
+
+.interview-banner__left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.interview-banner__icon {
+  font-size: 14px;
+  color: #5B8FB9;
+}
+
+.interview-banner__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--alice-text);
+}
+
+.interview-banner__status {
+  font-size: 11px;
+  color: var(--alice-muted);
+  padding: 1px 6px;
+  background: var(--alice-bg);
+  border-radius: 4px;
+}
+
+.interview-banner__topic {
+  flex: 1;
+  font-size: 13px;
+  color: var(--alice-text);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.interview-banner__topic-prefix {
+  color: var(--alice-muted);
+  font-size: 12px;
+}
+
+.interview-banner__exit {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--alice-muted);
+  background: var(--alice-bg);
+  border: 1px solid var(--alice-border);
+  border-radius: 4px;
+  padding: 3px 8px;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.interview-banner__exit:hover {
+  color: var(--alice-text);
+  border-color: var(--alice-text);
+}
+
+/* done 状态：× 关闭按钮做成无边框的圆形图标按钮，更清晰可点 */
+.interview-banner__exit--close {
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  line-height: 1;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--alice-muted);
+}
+
+.interview-banner__exit--close:hover {
+  background: var(--alice-border);
+  color: var(--alice-text);
+  border: none;
+}
+
+/* ── 梳理模式视觉 ──
+   背景：面板泛色/中心光晕都显得脏、廉价，且体感「看不出来」。
+   设计意图：模式标识收敛到输入框本身（描边 + 淡底 + 柔光 ring，见 ChatInput），
+   对话面板保持干净，不再加任何氛围光。此处只保留「正文加粗蓝底高亮」语义强调。 */
+.interview-active {
+  position: relative;
+}
+
+/* ── 梳理模式下的「加粗蓝底高亮」 ──
+   设计意图：梳理模式里 AI 提炼的核心议题或关键节点，用蓝色高亮强化视觉层级。
+   约束：只命中 AI 气泡正文里的 <strong>，不影响用户气泡。 */
+.interview-active .chat-font strong {
+  background: rgba(96, 142, 184, 0.12);
+  color: #467db4;
+  font-weight: 600;
+  padding: 0.5px 5px;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.theme-dark .interview-active .chat-font strong {
+  background: rgba(120, 165, 210, 0.20);
+  color: #8ab4f8;
+}

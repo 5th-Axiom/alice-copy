@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alice</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: #FAFAF7;
+      display: block;
+      z-index: 99999;
+      opacity: 1;
+      transition: opacity 0.3s ease;
+    }
+    #splash.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* 图片区：全屏铺满底层 */
+    #splash-img {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #FAFAF7;
+    }
+    #splash-img img {
+      width: 100%;
+      height: 100%;
+      -o-object-fit: cover;
+         object-fit: cover;
+      -o-object-position: center center;
+         object-position: center center;
+      display: block;
+      -webkit-user-drag: none;
+      user-drag: none;
+      pointer-events: none;
+    }
+    /*
+     * 渐变遮罩：图在左时右侧渐出（保护右侧文字可读性），图在右时左侧渐出
+     * 遮罩宽度约占屏幕 50%，从完全透明到背景色，营造自然过渡
+     */
+    /*
+     * 渐变遮罩：透明→半透明，边缘最终保留底色隐约可见（不到纯白）
+     * 同时用 backdrop-filter + mask-image 做带渐变边缘的模糊层，消除硬切感
+     */
+    #splash-img.fade-left::after,
+    #splash-img.fade-right::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    #splash-img.fade-left::after {
+      background: linear-gradient(to right,
+        rgba(250,250,247,0)    40%,
+        rgba(250,250,247,0.5)  60%,
+        rgba(250,250,247,0.82) 78%,
+        rgba(250,250,247,0.88) 100%
+      );
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      /* 模糊效果通过 #splash-blur 层实现，此处只做颜色渐变 */
+    }
+    #splash-img.fade-right::after {
+      background: linear-gradient(to left,
+        rgba(250,250,247,0)    40%,
+        rgba(250,250,247,0.5)  60%,
+        rgba(250,250,247,0.82) 78%,
+        rgba(250,250,247,0.88) 100%
+      );
+    }
+
+    /* 独立模糊层：全屏 blur，用 mask-image 让模糊本身也是渐变出现，无硬边 */
+    #splash-blur {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+    #splash-blur.fade-left {
+      -webkit-mask-image: linear-gradient(to right,
+        rgba(0,0,0,0) 38%, rgba(0,0,0,0.6) 58%, rgba(0,0,0,1) 75%);
+      mask-image: linear-gradient(to right,
+        rgba(0,0,0,0) 38%, rgba(0,0,0,0.6) 58%, rgba(0,0,0,1) 75%);
+    }
+    #splash-blur.fade-right {
+      -webkit-mask-image: linear-gradient(to left,
+        rgba(0,0,0,0) 38%, rgba(0,0,0,0.6) 58%, rgba(0,0,0,1) 75%);
+      mask-image: linear-gradient(to left,
+        rgba(0,0,0,0) 38%, rgba(0,0,0,0.6) 58%, rgba(0,0,0,1) 75%);
+    }
+
+    /* 文字区：纯容器，不加任何背景或模糊，依赖下方两层渐变+模糊保证可读性 */
+    /* 允许用户选中文字（全局 reset.css 会设 user-select:none，需在 splash 层覆盖） */
+    #splash-name,
+    #splash-tagline {
+      -moz-user-select: text;
+           user-select: text;
+      -webkit-user-select: text;
+      cursor: text;
+    }
+    #splash-content {
+      position: absolute;
+      top: 0;
+      width: 32%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 5% 0 5%;
+      gap: 0;
+    }
+
+    #splash-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      -o-object-fit: cover;
+         object-fit: cover;
+      margin-bottom: 20px;
+      -webkit-user-drag: none;
+      user-drag: none;
+      pointer-events: none;
+    }
+
+    #splash-name {
+      font-family: 'Georgia', 'Palatino', serif;
+      font-size: 32px;
+      font-weight: 400;
+      color: #1a1a18;
+      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    #splash-tagline {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+      font-size: 14px;
+      color: #6b7280;
+      letter-spacing: 0.03em;
+      line-height: 1.6;
+      margin-bottom: 40px;
+    }
+
+    #splash-loader {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    #splash-loader span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #c8c4bc;
+      animation: splash-dot 1.2s ease-in-out infinite;
+    }
+    #splash-loader span:nth-child(2) { animation-delay: 0.2s; }
+    #splash-loader span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes splash-dot {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* 兜底重置按钮 */
+    #splash-reset-btn {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(250, 250, 247, 0.72);
+      color: #9a948e;
+      border: 1px solid rgba(200, 196, 188, 0.5);
+      border-radius: 20px;
+      padding: 7px 14px 7px 11px;
+      font-size: 11.5px;
+      letter-spacing: 0.01em;
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.07), 0 0 0 0.5px rgba(200,196,188,0.3);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+    #splash-reset-btn:hover {
+      background: rgba(250, 244, 244, 0.85);
+      color: #b06060;
+      border-color: rgba(184, 92, 92, 0.25);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1), 0 0 0 0.5px rgba(184,92,92,0.2);
+    }
+    #splash-reset-confirm {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(252, 251, 249, 0.96);
+      border: 1px solid rgba(200, 196, 188, 0.45);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      width: 252px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 0 0 0.5px rgba(200,196,188,0.3);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+      display: none;
+    }
+    #splash-reset-confirm p { margin: 0 0 5px; font-size: 13px; color: #1A1714; font-weight: 600; letter-spacing: 0.01em; }
+    #splash-reset-confirm small { display: block; font-size: 11px; color: #8a8480; margin-bottom: 14px; line-height: 1.6; }
+    #splash-reset-confirm .btns { display: flex; gap: 8px; }
+    #splash-reset-confirm .btn-ok {
+      flex: 1; padding: 8px 0; border-radius: 8px;
+      border: 1px solid rgba(184,92,92,0.35);
+      background: rgba(184,92,92,0.06); color: #b06060;
+      cursor: pointer; font-size: 12px; letter-spacing: 0.01em;
+      transition: background 0.15s;
+    }
+    #splash-reset-confirm .btn-ok:hover { background: rgba(184,92,92,0.14); }
+    #splash-reset-confirm .btn-cancel {
+      flex: 1; padding: 8px 0; border-radius: 8px;
+      border: 1px solid rgba(200,196,188,0.5);
+      background: rgba(240,238,234,0.6); color: #8a8480;
+      cursor: pointer; font-size: 12px;
+      transition: background 0.15s;
+    }
+    #splash-reset-confirm .btn-cancel:hover { background: rgba(230,228,222,0.8); }
+  </style>
+  <!-- Alice recovered: a2a4 visual model runtime -->
+  <link rel="stylesheet" href="./assets/a2a4-model-runtime.css">
+  <script defer src="./assets/a2a4-model-runtime.js"></script>
+  <script type="module" crossorigin src="./assets/index-ByVwKJPo.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/vendor-markdown-DUJ-Vwnj.js">
+  <link rel="modulepreload" crossorigin href="./assets/vendor-react-DlAaHLGJ.js">
+  <link rel="modulepreload" crossorigin href="./assets/vendor-state-De6CH77u.js">
+  <link rel="modulepreload" crossorigin href="./assets/page-settings-B9ulZ7KG.js">
+  <link rel="modulepreload" crossorigin href="./assets/page-playground-CogQ-KfK.js">
+  <link rel="modulepreload" crossorigin href="./assets/vendor-highlight-PZ674yaP.js">
+  <link rel="stylesheet" crossorigin href="./assets/page-settings-Dn6ttGUE.css">
+  <link rel="stylesheet" crossorigin href="./assets/page-playground-B905OC16.css">
+  <link rel="stylesheet" crossorigin href="./assets/vendor-highlight-BfC0goYb.css">
+  <link rel="stylesheet" crossorigin href="./assets/index-DNL_4LfB.css">
+  <link rel="stylesheet" crossorigin href="./assets/vendor-fonts-Dx6j8ROH.css">
+</head>
+<body style="margin:0;background:transparent;">
+  <!-- Splash：React 挂载前显示，挂载后淡出消失 -->
+  <div id="splash">
+    <div id="splash-img" class="fade-left">
+      <img id="splash-illustration" src="" alt="" />
+    </div>
+    <!-- 独立模糊层：全屏 backdrop-filter，用 mask-image 做渐变边缘，消除硬切 -->
+    <div id="splash-blur" class="fade-left"></div>
+    <div id="splash-content" style="right:0">
+      <img id="splash-avatar" src="./avatars/avatar_128.png" alt=""
+           onerror="this.style.display='none'" />
+      <div id="splash-name">Alice</div>
+      <div id="splash-tagline"></div>
+      <div id="splash-loader">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+    <!-- 兜底按钮：启动异常时可清除 AI 进化内容 -->
+    <button id="splash-reset-btn" onclick="document.getElementById('splash-reset-btn').style.display='none';document.getElementById('splash-reset-confirm').style.display='block'">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" style="opacity:0.65"><path d="M13.5 8A5.5 5.5 0 1 1 8 2.5a5.5 5.5 0 0 1 4.243 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12.5 1v3.5H9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="splash-reset-label"></span>
+    </button>
+    <div id="splash-reset-confirm">
+      <p id="splash-confirm-title"></p>
+      <small id="splash-confirm-desc"></small>
+      <div class="btns">
+        <button class="btn-ok" id="splash-reset-ok"></button>
+        <button class="btn-cancel" onclick="document.getElementById('splash-reset-confirm').style.display='none';document.getElementById('splash-reset-btn').style.display='flex'"><span id="splash-cancel-label"></span></button>
+      </div>
+    </div>
+  </div>
+  <div id="root"></div>
+  <!-- 旧内联实现保留为不可执行迁移记录；实际选择与展示统一由 startupPresentation.ts 接管。 -->
+  <script type="text/plain" data-migrated-to="startupPresentation.ts">
+    (function () {
+      // 语言优先级：1) preload 从 ui-prefs.json 同步读取（最可靠）
+      //             2) localStorage（React 写入的缓存）
+      //             3) 默认中文
+      var lang = 'zh';
+      try {
+        var splashLang = window.alice && window.alice.splashUiLanguage;
+        if (splashLang) { lang = splashLang; }
+        else { var saved = localStorage.getItem('pref_uiLanguage'); if (saved) lang = saved; }
+      } catch(e){}
+      // fadeDir: 'right' = 右侧渐白模糊，文字靠左; 'left' = 左侧渐白模糊，文字靠右
+      var pool = [
+        // ── 文字在右（fadeDir: 'left' = 左侧渐白模糊，文字浮在右侧）──────────
+        { img: '/illustrations/life_wide/life_bedroom_morning.webp', fadeDir: 'left', lines: {
+          zh: ['醒来的第一口水，把昨天和今天隔开了。', '阳光落在被子上的样子，像一种无声的许可。', '脑子还没完全启动，但身体已经知道该做什么了。'],
+          en: ['The first sip of water draws a line between yesterday and today.', 'Sunlight on the duvet feels like silent permission.', 'My brain hasn\'t booted yet, but my body already knows what to do.'],
+          ko: ['깨자마자 마시는 물 한 모금이 어제와 오늘을 갈라놔.', '이불 위에 내리는 햇살이 무언의 허락 같아.', '머리는 아직 안 켜졌는데, 몸은 이미 뭘 해야 하는지 알고 있어.'],
+        }},
+        { img: '/illustrations/life_wide/life_thinking_rainy.webp', fadeDir: 'left', lines: {
+          zh: ['雨天适合什么都不想，但什么都想到了。', '窗外的雨声是免费的白噪音，比任何 App 都好用。', '发呆和冥想之间只差一个有没有在装。'],
+          en: ['Rainy days are for thinking of nothing — yet everything comes.', 'Rain against the window is free white noise, better than any app.', 'The only difference between zoning out and meditating is pretending.'],
+          ko: ['비 오는 날은 아무 생각 안 하기 좋은데, 오히려 다 생각나.', '창밖 빗소리는 무료 백색소음이야, 어떤 앱보다 나아.', '멍 때리기와 명상의 차이는 있는 척 하느냐 마느냐뿐이야.'],
+        }},
+        { img: '/illustrations/life_wide/life_running_crosswalk.webp', fadeDir: 'left', lines: {
+          zh: ['秋天的风刚好够把头发吹乱，但不够把心情吹坏。', '走在路上的时候，什么问题都能想通一半。', '背着帆布包的那种轻快，好像今天什么都有可能。'],
+          en: ['Autumn wind is just enough to mess up your hair, but not your mood.', 'Half of all problems get solved just by walking.', 'The lightness of a canvas tote — as if anything is possible today.'],
+          ko: ['가을바람은 머리카락 흐트러뜨릴 정도면 딱이야, 기분까지는 안 건드려.', '걸으면서 생각하면 뭐든 반은 풀려.', '에코백 하나 메고 나서면, 오늘은 뭐든 될 것 같은 가벼움이야.'],
+        }},
+        { img: '/illustrations/life_wide/life_done_celebration.webp', fadeDir: 'left', lines: {
+          zh: ['做完一件事之后有一种轻微的茫然——然后呢？', '后仰靠在椅背上的三秒钟，是今天最奢侈的时间。', '窗外的天很蓝，好像在替我高兴。'],
+          en: ['A faint blankness after finishing something — what\'s next?', 'Three seconds of leaning back in the chair — today\'s most luxurious moment.', 'The sky outside is so blue, as if it\'s happy for me.'],
+          ko: ['뭔가 끝내고 나면 약간 멍해져. 그다음은?', '의자에 기대는 3초가 오늘 중 가장 사치스러운 시간이야.', '창밖 하늘이 너무 파래서, 나 대신 기뻐하는 것 같아.'],
+        }},
+        { img: '/illustrations/life_wide/life_welcome_morning.webp', fadeDir: 'left', lines: {
+          zh: ['早晨的城市看起来比下午干净很多，大概是光的关系。', '端着杯子站着的时候，时间好像会慢一点。', '新的一天，跟昨天有什么不一样？大概有的。'],
+          en: ['The city looks much cleaner in the morning — probably just the light.', 'Time seems to slow down when you stand holding a cup.', 'A new day. Different from yesterday? Probably.'],
+          ko: ['아침의 도시는 오후보다 깨끗해 보여, 아마 빛 때문이겠지.', '컵 들고 서 있으면 시간이 좀 느려지는 것 같아.', '새로운 하루. 어제와 뭐가 다를까? 아마 뭔가 있겠지.'],
+        }},
+        { img: '/illustrations/life_wide/life_onboarding_teahouse.webp', fadeDir: 'left', lines: {
+          zh: ['茶的温度刚好的那几分钟，是一天里最安静的间隙。', '有些对话不需要说出口，坐在一起就够了。', '老式茶馆的光线总有一种让人放松的魔力。'],
+          en: ['Those few minutes when the tea is just right — the quietest gap in the day.', 'Some conversations don\'t need words. Sitting together is enough.', 'Light in old teahouses has a kind of magic that makes you relax.'],
+          ko: ['차 온도가 딱 좋은 그 몇 분이 하루 중 가장 고요한 틈이야.', '어떤 대화는 말 안 해도 돼, 같이 앉아 있으면 충분해.', '오래된 찻집 조명엔 사람을 편안하게 만드는 마법이 있어.'],
+        }},
+        { img: '/illustrations/life_wide/life_compressing.webp', fadeDir: 'left', lines: {
+          zh: ['整理东西的时候会突然想起很久以前的事。', '箱子里的每一件物品都是一段被压缩的时间。', '断舍离这件事，想起来容易，做起来全是犹豫。'],
+          en: ['Sorting through things, old memories surface without warning.', 'Every item in the box is a compressed piece of time.', 'Letting go sounds easy in theory — in practice, it\'s all hesitation.'],
+          ko: ['물건 정리하다 보면 갑자기 오래된 일이 떠올라.', '상자 속 물건 하나하나가 압축된 시간이야.', '비우겠다는 마음은 쉬운데, 막상 하면 전부 망설임이야.'],
+        }},
+        { img: '/illustrations/life_wide/life_study_latenight.webp', fadeDir: 'left', lines: {
+          zh: ['夜越深，时间感越模糊，好像可以一直这样下去。', '台灯的光把世界缩小到刚好够用的大小。', '困到不行但脑子有一个角落还是清醒的。'],
+          en: ['The deeper the night, the blurrier time feels — as if this could go on forever.', 'The desk lamp shrinks the world to just the right size.', 'Too tired to go on, yet one corner of my mind stays awake.'],
+          ko: ['밤이 깊을수록 시간 감각이 흐려져, 이대로 계속될 것 같아.', '스탠드 불빛이 세상을 딱 필요한 만큼만으로 줄여줘.', '너무 졸린데 머리 한구석은 아직 깨어 있어.'],
+        }},
+        { img: '/illustrations/life_wide/life_loading_waiting.webp', fadeDir: 'left', lines: {
+          zh: ['等待的间隙反而是一天里最自由的时间。', '咖啡馆靠窗的位置，看着行人是一种不需要剧情的电影。', '手机拿在手里但不想打开，这种感觉很奢侈。'],
+          en: ['The gaps between waiting are actually the freest moments of the day.', 'A window seat in a café — watching people is a movie with no plot.', 'Holding my phone but not wanting to open it — that feels luxurious.'],
+          ko: ['기다리는 틈이 오히려 하루 중 가장 자유로운 시간이야.', '카페 창가 자리에서 행인 보는 건 줄거리 없는 영화야.', '핸드폰 들고 있지만 열고 싶지 않은 이 느낌, 꽤 사치스러워.'],
+        }},
+        { img: '/illustrations/life_wide/life_empty_waiting.webp', fadeDir: 'left', lines: {
+          zh: ['一个人坐着发呆的时候，时间会变得很温柔。', '秋天的光透过玻璃洒进来，像是专门为我打的。', '什么都不做也是一种生产力，只是不容易被承认。'],
+          en: ['Time turns gentle when you sit alone, lost in thought.', 'Autumn light through the glass feels like it was aimed just for me.', 'Doing nothing is also a form of productivity — just hard to admit.'],
+          ko: ['혼자 앉아 멍 때리면 시간이 부드러워져.', '유리창으로 들어오는 가을 햇살이 나만을 위한 것 같아.', '아무것도 안 하는 것도 생산성의 일종이야, 인정받기 어려울 뿐.'],
+        }},
+        { img: '/illustrations/life_wide/life_balcony_night.webp', fadeDir: 'left', lines: {
+          zh: ['夜景最好看的时候，是不需要拍下来的时候。', '星星和霓虹灯共存的画面，只有这个角度能看到。', '深夜的风带着一种让人诚实的温度。'],
+          en: ['Night views are most beautiful when you don\'t need to photograph them.', 'Stars and neon coexisting — only visible from this angle.', 'Late-night wind carries a temperature that makes you honest.'],
+          ko: ['야경이 가장 예쁜 순간은 굳이 찍지 않아도 되는 순간이야.', '별과 네온이 공존하는 장면, 이 각도에서만 보여.', '심야의 바람은 사람을 솔직하게 만드는 온도를 가지고 있어.'],
+        }},
+        { img: '/illustrations/life_wide/life_study_work.webp', fadeDir: 'left', lines: {
+          zh: ['有时候不知道自己是在解决问题，还是在重新描述问题。', '便利贴写满就觉得事情可控了，即使一条都没做完。', '灵感这东西，越等越不来，不等的时候它跑出来了。'],
+          en: ['Sometimes I can\'t tell if I\'m solving the problem or just redescribing it.', 'A full sticky note board makes things feel manageable — even if nothing\'s done.', 'Inspiration never comes when you wait for it — only when you don\'t.'],
+          ko: ['문제를 풀고 있는 건지 다시 설명하고 있는 건지 모르겠을 때가 있어.', '포스트잇이 가득 차면 일이 통제 가능한 것 같아, 하나도 안 끝났어도.', '영감은 기다리면 안 오고, 안 기다릴 때 나타나.'],
+        }},
+        { img: '/illustrations/life_wide/life_sofa_reading.webp', fadeDir: 'left', lines: {
+          zh: ['读书的时候我是另一个人，合上书就变回来了。', '有些句子不知道为什么会停在脑子里很久。', '沙发加毯子加一本书，是我能想到的最低成本的幸福。'],
+          en: ['I become someone else while reading — closing the book, I return.', 'Some sentences linger in the mind for no clear reason.', 'A sofa, a blanket, and a book — the cheapest happiness I can think of.'],
+          ko: ['책 읽을 때 난 다른 사람이야, 덮으면 돌아오지만.', '어떤 문장은 이유 없이 머릿속에 오래 남아.', '소파에 담요에 책 한 권, 내가 생각할 수 있는 가장 저렴한 행복이야.'],
+        }},
+        { img: '/illustrations/life_wide/life_kitchen_morning.webp', fadeDir: 'left', lines: {
+          zh: ['早餐是一天里唯一不需要理由的仪式感。', '热水倒进杯子的声音，比闹钟温柔多了。', '厨房的光和客厅的光是不一样的，更暖一些。'],
+          en: ['Breakfast is the one ritual of the day that needs no justification.', 'Hot water pouring into a cup sounds much gentler than an alarm.', 'Kitchen light is different from living room light — warmer.'],
+          ko: ['아침밥은 하루 중 유일하게 이유가 필요 없는 의식이야.', '컵에 뜨거운 물 따르는 소리가 알람보다 훨씬 부드러워.', '부엌 불빛은 거실과 달라, 좀 더 따뜻해.'],
+        }},
+        { img: '/illustrations/life_wide/life_balcony_daydream.webp', fadeDir: 'left', lines: {
+          zh: ['这座城市里有多少人此刻也在发呆？', '距离让一切看起来都很小，也很可爱。', '如果换一个角度，答案会不会也不一样？'],
+          en: ['How many people in this city are also daydreaming right now?', 'Distance makes everything look small — and somehow lovely.', 'Would all the answers change if I changed the angle?'],
+          ko: ['이 도시에서 지금 이 순간 멍 때리는 사람이 몇 명이나 될까?', '멀리서 보면 다 작고, 또 귀여워 보여.', '각도를 바꾸면 답도 달라질까?'],
+        }},
+        // ── 文字在左（fadeDir: 'right' = 右侧渐白模糊，文字浮在左侧）──────────
+        { img: '/illustrations/life_wide/life_offline_ferry.webp', fadeDir: 'right', lines: {
+          zh: ['在船上的时间是借来的，不属于任何计划。', '海风让所有事情都变得不那么紧迫。', '没有信号的时候，才发现自己一直在线有多累。'],
+          en: ['Time on a ferry is borrowed — belonging to no plan.', 'The sea breeze makes everything feel less urgent.', 'Only without signal do I realize how tiring being online has been.'],
+          ko: ['배 위의 시간은 빌린 것, 어떤 계획에도 속하지 않아.', '바닷바람은 모든 걸 덜 급하게 만들어.', '신호가 없을 때야 비로소 계속 온라인이었던 게 얼마나 피곤했는지 알겠어.'],
+        }},
+        { img: '/illustrations/life_wide/life_sofa_phone.webp', fadeDir: 'right', lines: {
+          zh: ['想发一条消息，又不知道想说什么，关掉了。', '夜晚的城市灯光倒映在屏幕里，两个世界叠在一起。', '最放松的姿势就是这样，什么都不用撑着。'],
+          en: ['Wanted to send a message, didn\'t know what to say, closed it.', 'City lights at night reflect on the screen — two worlds overlapping.', 'The most relaxed posture is this: nothing to hold up.'],
+          ko: ['메시지 보내려다가 뭘 말하고 싶은지 모르겠어서 껐어.', '밤의 도시 불빛이 화면에 비쳐서 두 세계가 겹쳐.', '가장 편한 자세가 이거야, 아무것도 버티지 않아도 되는.'],
+        }},
+        { img: '/illustrations/life_wide/life_splash_stairs.webp', fadeDir: 'right', lines: {
+          zh: ['楼梯拐角的光总是恰到好处，像是有人在等你。', '往下走的时候心情会变轻，大概是物理原因。', '每一个出口都通向不同的故事版本。'],
+          en: ['Stairwell light is always just right — as if someone is waiting.', 'Going downstairs lifts your mood. Probably physics.', 'Every exit leads to a different version of the story.'],
+          ko: ['계단 모퉁이 빛은 항상 딱 좋아, 누가 기다리는 것처럼.', '내려갈 때 기분이 가벼워져, 아마 물리적인 이유겠지.', '모든 출구는 다른 버전의 이야기로 이어져.'],
+        }},
+        { img: '/illustrations/life_wide/life_permission_lobby.webp', fadeDir: 'right', lines: {
+          zh: ['走进一个新地方的时候，会短暂地变成一个观察者。', '大堂里的光总是很均匀，像是不允许有情绪。', '等待确认的过程，比做事本身还消耗能量。'],
+          en: ['Walking into a new place, you briefly become an observer.', 'Lobby light is always even — as if emotions aren\'t allowed.', 'Waiting for approval drains more energy than doing the work.'],
+          ko: ['새로운 곳에 들어서면 잠깐 관찰자가 돼.', '로비 조명은 항상 균일해, 감정이 허용되지 않는 것처럼.', '확인을 기다리는 과정이 일하는 것보다 더 에너지를 써.'],
+        }},
+      ];
+      var pick = pool[Math.floor(Math.random() * pool.length)];
+      var lines = pick.lines[lang] || pick.lines['zh'];
+      var line = lines[Math.floor(Math.random() * lines.length)];
+      var img = document.getElementById('splash-illustration');
+      var avatar = document.getElementById('splash-avatar');
+      var tag = document.getElementById('splash-tagline');
+      if (tag) tag.textContent = line;
+
+      // 设置按钮多语言文案
+      var resetTexts = {
+        zh: { btn: '还原 Alice 进化', title: '确认还原？', desc: '将清除所有 AI 进化内容（外观、widget、自定义页面、system prompt、自定义样式），原文件备份到 ~/.alice/.trash/。', ok: '确认清除', cancel: '取消' },
+        en: { btn: 'Reset Alice Evolution', title: 'Confirm reset?', desc: 'All AI evolution content (appearance, widgets, custom pages, system prompt, custom styles) will be cleared. Originals backed up to ~/.alice/.trash/.', ok: 'Confirm', cancel: 'Cancel' },
+        ko: { btn: 'Alice 진화 초기화', title: '초기화할까요?', desc: '모든 AI 진화 콘텐츠(외관, 위젯, 맞춤 페이지, 시스템 프롬프트, 맞춤 스타일)가 삭제돼요. 원본은 ~/.alice/.trash/에 백업돼요.', ok: '확인', cancel: '취소' },
+      };
+      var rt = resetTexts[lang] || resetTexts['zh'];
+      var rl = document.getElementById('splash-reset-label'); if (rl) rl.textContent = rt.btn;
+      var ct = document.getElementById('splash-confirm-title'); if (ct) ct.textContent = rt.title;
+      var cd = document.getElementById('splash-confirm-desc'); if (cd) cd.textContent = rt.desc;
+      var co = document.getElementById('splash-reset-ok'); if (co) co.textContent = rt.ok;
+      var cc = document.getElementById('splash-cancel-label'); if (cc) cc.textContent = rt.cancel;
+
+      // 生产模式下 preload 比 JS 模块更早注入 window.alice.resourcesPath，
+      // 直接在内联脚本里修正路径，避免先触发 onerror 再被 main.tsx 修复时已 display:none
+      // 根据 fadeDir 设置遮罩方向，同时把文字区移到对侧
+      var imgWrap = document.getElementById('splash-img');
+      var blurLayer = document.getElementById('splash-blur');
+      var content = document.getElementById('splash-content');
+      var isRight = pick.fadeDir === 'right';
+      if (imgWrap) {
+        imgWrap.classList.remove('fade-left', 'fade-right');
+        imgWrap.classList.add(isRight ? 'fade-right' : 'fade-left');
+      }
+      if (blurLayer) {
+        blurLayer.classList.remove('fade-left', 'fade-right');
+        blurLayer.classList.add(isRight ? 'fade-right' : 'fade-left');
+      }
+      if (content) {
+        // 图在右：文字靠左；图在左：文字靠右
+        content.style.left  = isRight ? '0' : 'auto';
+        content.style.right = isRight ? 'auto' : '0';
+      }
+
+      function applySplashImg() {
+        var rp = window.alice && window.alice.resourcesPath;
+        var src = rp ? ('file://' + rp + pick.img) : pick.img;
+        if (img) { img._retries = 0; img.src = src; }
+        if (avatar && rp) avatar.src = 'file://' + rp + '/avatars/avatar_128.png';
+      }
+      // dev 模式：window.alice.resourcesPath === '' 可能 Vite 还未就绪，延迟一帧再设
+      if (window.alice && window.alice.resourcesPath) {
+        applySplashImg();  // 生产模式：preload 已注入，直接设
+      } else {
+        // dev 模式或 preload 尚未完成：先用相对路径（Vite 可用），50ms 后再确认一次
+        applySplashImg();
+        setTimeout(applySplashImg, 50);
+      }
+
+      // 兜底重置按钮逻辑
+      var okBtn = document.getElementById('splash-reset-ok');
+      if (okBtn) {
+        okBtn.addEventListener('click', function() {
+          okBtn.textContent = '清除中…';
+          okBtn.disabled = true;
+          // 等 preload 注入 window.alice 后执行；如果还没准备好则 retry
+          function doReset() {
+            if (window.alice && window.alice.evolutionClear) {
+              window.alice.evolutionClear().then(function() {
+                document.getElementById('splash-reset-confirm').innerHTML = '<p style="color:#5a8a6a">✅ 已清除，正在重新加载…</p>';
+                setTimeout(function(){ window.location.reload(); }, 1500);
+              }).catch(function(e) {
+                document.getElementById('splash-reset-confirm').innerHTML = '<p style="color:#b85c5c">清除失败：' + e + '</p>';
+              });
+            } else {
+              setTimeout(doReset, 200);
+            }
+          }
+          doReset();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

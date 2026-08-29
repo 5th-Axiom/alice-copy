@@ -1,0 +1,31 @@
+/* ── 日记信纸样式 ──
+ * Alice 每日自动撰写日记的信纸视觉。
+ * 包括纸张底色、标题/正文/辅助文字色彩，以及暗黑模式适配。
+ */
+
+/* ---------- 亮色主题颜色变量 ---------- */
+:root {
+  --diary-paper: #FFFDF8;      /* 信纸底色（暖白） */
+  --diary-title: #2A2420;      /* 日记标题色 */
+  --diary-body: #3A3028;       /* 日记正文色 */
+  --diary-sub: #A09080;        /* 辅助文字（日期、标签等） */
+}
+
+/* ---------- 暗黑模式颜色变量 ---------- */
+.theme-dark {
+  --diary-paper: #252320;
+  --diary-title: #E8E4DE;
+  --diary-body: #D4D0C8;
+  --diary-sub: #7A7268;
+}
+
+/* 暗黑模式：信纸卡片阴影调整，去掉亮色的纸张纹理 */
+.theme-dark .diary-letter {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15), 0 4px 16px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.03) !important;
+  background-image: none !important;
+}
+
+/* 暗黑模式：信纸装饰元素降低不透明度 */
+.theme-dark .diary-letter > .absolute {
+  opacity: 0.4;
+}

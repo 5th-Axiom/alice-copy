@@ -1,0 +1,162 @@
+/* ── IDE Markdown 渲染样式 ──
+ * 用途：AI 对话气泡中 Markdown 内容的排版样式
+ * 作用域：.ide-markdown 容器内的所有 Markdown 元素
+ */
+
+/* 基础文本：字号 14px、行高 1.7 */
+.ide-markdown {
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* 标题通用样式：加粗、紧凑行高、上下间距 */
+.ide-markdown h1,
+.ide-markdown h2,
+.ide-markdown h3,
+.ide-markdown h4,
+.ide-markdown h5,
+.ide-markdown h6 {
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 1.4em;
+  margin-bottom: 0.5em;
+  color: var(--color-text-primary);
+}
+/* 各级标题字号，h1/h2 带底部分割线 */
+.ide-markdown h1 { font-size: 1.75em; border-bottom: 1px solid var(--color-border); padding-bottom: 0.3em; }
+.ide-markdown h2 { font-size: 1.4em;  border-bottom: 1px solid var(--color-border); padding-bottom: 0.25em; }
+.ide-markdown h3 { font-size: 1.15em; }
+.ide-markdown h4 { font-size: 1em; }
+
+/* 段落间距 */
+.ide-markdown p  { margin: 0.6em 0; }
+
+/* 加粗与斜体 */
+.ide-markdown strong { font-weight: 600; color: var(--color-text-primary); }
+.ide-markdown em     { font-style: italic; }
+
+/* 链接：主题色 + 下划线 */
+.ide-markdown a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ide-markdown a:hover { opacity: 0.8; }
+
+/* 列表 */
+.ide-markdown ul,
+.ide-markdown ol {
+  padding-left: 1.5em;
+  margin: 0.6em 0;
+}
+.ide-markdown ul { list-style-type: disc; }
+.ide-markdown ol { list-style-type: decimal; }
+.ide-markdown li { margin: 0.25em 0; }
+.ide-markdown li > ul,
+.ide-markdown li > ol { margin: 0.15em 0; }
+
+/* 引用块 */
+.ide-markdown blockquote {
+  border-left: 3px solid var(--color-accent);
+  margin: 0.8em 0;
+  padding: 0.4em 1em;
+  background: var(--color-bg-secondary);
+  border-radius: 0 4px 4px 0;
+  color: var(--color-text-secondary);
+}
+.ide-markdown blockquote p { margin: 0; }
+
+/* 行内代码 */
+.ide-markdown code:not(pre code) {
+  background: var(--color-bg-tertiary);
+  color: var(--color-accent);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+
+/* 代码块 */
+.ide-markdown pre {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 1em 1.2em;
+  margin: 0.8em 0;
+  overflow-x: auto;
+}
+.ide-markdown pre code {
+  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  line-height: 1.6;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  color: var(--color-text-primary);
+}
+
+/* 表格 */
+.ide-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.8em 0;
+  font-size: 0.9em;
+}
+.ide-markdown th,
+.ide-markdown td {
+  border: 1px solid var(--color-border);
+  padding: 0.45em 0.75em;
+  text-align: left;
+}
+.ide-markdown th {
+  background: var(--color-bg-secondary);
+  font-weight: 600;
+}
+.ide-markdown tr:nth-child(even) td {
+  background: var(--color-bg-secondary);
+}
+
+/* 分割线 */
+.ide-markdown hr {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: 1.4em 0;
+}
+
+/* 图片 */
+.ide-markdown img {
+  max-width: 100%;
+  border-radius: 6px;
+  margin: 0.5em 0;
+}
+
+/* 任务列表（GFM） */
+.ide-markdown input[type="checkbox"] {
+  margin-right: 0.4em;
+  accent-color: var(--color-accent);
+}
+
+/* ── KaTeX 数学公式主题适配 ──
+ * 背景：KaTeX 自带样式使用黑色文字，在 Alice 的浅色/深色双主题下需要适配颜色。
+ * 设计意图：让公式颜色跟随 Alice 的主题变量，而不是硬编码黑色。
+ * 块级公式（$$...$$）加上适当的上下间距，与段落保持节奏一致。
+ */
+.katex {
+  color: var(--color-text-primary, inherit);
+  font-size: 1em;
+}
+
+/* 块级公式容器居中 + 上下间距 */
+.katex-display {
+  margin: 0.8em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.2em 0;
+}
+
+/* 暗色模式：KaTeX 自带字体颜色未跟随 CSS 变量，需显式覆盖 */
+[data-theme="dark"] .katex,
+.dark .katex {
+  color: var(--color-text-primary, #e8e4dd);
+}

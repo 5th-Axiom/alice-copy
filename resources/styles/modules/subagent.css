@@ -1,0 +1,14 @@
+/* ── SubAgent（OPC 副人格）卡片样式 ──
+ * 聊天中嵌入的 SubAgent 调用结果卡片。
+ * 亮色主题的样式由 Tailwind 内联处理，此文件仅覆盖暗黑模式的配色。
+ */
+
+/* 暗黑模式：卡片外框弱化边框 + 通透背景 */
+.theme-dark .subagent-card-outer {
+  border-color: rgba(255, 255, 255, 0.06);
+  background-color: rgba(255, 255, 255, 0.03);
+}
+/* 暗黑模式：头像外圈边框 */
+.theme-dark .subagent-avatar-ring {
+  border-color: rgba(255, 255, 255, 0.08);
+}

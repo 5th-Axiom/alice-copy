@@ -1,0 +1,30 @@
+/* ── 追问模式视觉 ──
+   背景：面板泛色/中心光晕都显得脏、廉价，且体感「看不出来」。
+   设计意图：模式标识收敛到输入框本身（描边 + 淡底 + 柔光 ring，见 ChatInput），
+   对话面板保持干净，不再加任何氛围光。此处只保留「正文加粗红底高亮」这一对追问
+   内容有实际语义的强调。 */
+.probe-active {
+  position: relative;
+}
+
+/* ── 追问模式下的「必答红底高亮」 ──
+   背景：追问模式里 AI 会把「必须回答的那一刀 / 尖锐核心问题」用 markdown 加粗 **...** 标记，
+   普通模式下加粗只是字重变化，强调不够。
+   设计意图：在 probe-active 容器内，把正文加粗（<strong>）渲染成红底高亮 + 红字，
+   像一道醒目的红色印记，逼用户直面那个问题。
+   约束：只命中 AI 气泡正文里的 <strong>（用 .chat-font 限定），不影响标题/代码/用户气泡，
+   也不影响其他模式（选择器以 .probe-active 开头）。 */
+.probe-active .chat-font strong {
+  background: rgba(190, 50, 60, 0.12);
+  color: #be323c;
+  font-weight: 600;
+  padding: 0.5px 5px;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.theme-dark .probe-active .chat-font strong {
+  background: rgba(220, 70, 80, 0.20);
+  color: #ff8a92;
+}

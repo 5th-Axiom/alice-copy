@@ -1,0 +1,96 @@
+/* ── 消息导航条（贴右边缘，hover 滑出） ──
+ * 聊天页面右侧的快捷导航栏，包含上/下跳转按钮。
+ * 默认隐藏在视口右边缘外，鼠标悬停或滚动时滑出。
+ */
+
+/* 导航条热区：覆盖右侧边缘 20px，捕获鼠标 hover */
+.chat-nav-zone {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 20px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* 思绪/朋友圈/读书笔记面板专用：fixed 定位在视口右侧垂直居中，通过 portal 渲染脱离内容流
+ * overflow:hidden 确保子元素偏移到右边时不会在视口内留下任何像素 */
+.thoughts-fixed-nav {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+  overflow: hidden;
+  /* 给 chat-nav-bar 滑入留出足够宽度，避免 overflow:hidden 裁掉可见态 */
+  padding-left: 8px;
+}
+/* 思绪导航条默认隐藏（完全偏移到右边缘外 + 透明），不露出任何像素避免残留 */
+.thoughts-fixed-nav .chat-nav-bar {
+  transform: translateX(100%);
+  opacity: 0;
+  transition: transform 220ms ease-out, opacity 220ms ease-out;
+  pointer-events: none;
+  /* 覆盖 .chat-nav-bar 的默认 transform，使用独立过渡控制 */
+  flex-shrink: 0;
+}
+/* 思绪导航条可见态：滑入并恢复不透明 */
+.thoughts-fixed-nav.is-visible .chat-nav-bar {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+/* 导航条容器：毛玻璃背景，左侧圆角，默认藏在右边缘外 */
+.chat-nav-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 4px;
+  border-radius: 8px 0 0 8px;
+  background: rgba(245, 243, 238, 0.85);
+  backdrop-filter: blur(var(--alice-blur-nav));
+  -webkit-backdrop-filter: blur(var(--alice-blur-nav));
+  border: 1px solid var(--alice-border);
+  border-right: none;
+  box-shadow: -1px 0 8px rgba(0, 0, 0, 0.04);
+  transform: translateX(calc(100% - 6px));
+  transition: transform 200ms ease-out;
+}
+/* 鼠标悬停或正在滚动时，导航条滑入可见 */
+.chat-nav-zone:hover .chat-nav-bar,
+.chat-nav-zone.is-scrolling .chat-nav-bar {
+  transform: translateX(0);
+}
+/* 导航按钮（上/下箭头等） */
+.chat-nav-btn {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--alice-muted);
+  transition: color 0.15s, background 0.15s;
+}
+/* 导航按钮 hover 态：高亮主题色 */
+.chat-nav-btn:hover {
+  color: var(--alice-accent);
+  background: var(--alice-hover);
+}
+/* Solid 主题：导航条改为不透明暖色背景 */
+.theme-solid .chat-nav-bar {
+  background: rgba(240, 238, 232, 0.95);
+  box-shadow: -1px 0 8px rgba(0, 0, 0, 0.05);
+}
+/* Dark 主题：导航条改为深色背景 + 加重阴影 */
+.theme-dark .chat-nav-bar {
+  background: rgba(34, 35, 39, 0.9);
+  box-shadow: -1px 0 8px rgba(0, 0, 0, 0.2);
+}

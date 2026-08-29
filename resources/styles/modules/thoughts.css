@@ -1,0 +1,228 @@
+/* ── 思绪面板样式 ──
+ * Alice 内心独白/思考过程（Thoughts Panel）的排版与交互样式。
+ * 包括 Markdown 渲染排版、上下文区域、角标引用、划词赞同、模糊遮罩等。
+ */
+
+/* ---------- Markdown 渲染排版 ---------- */
+
+/* 思绪卡片 Markdown：阅读排版 */
+.thought-md-content {
+  --alice-font-size: 15px;
+  font-size: 15px !important;
+  line-height: 2.05 !important;
+  letter-spacing: 0.01em;
+}
+
+/* 覆盖 .chat-font 的行高，让思绪区真正用 2.05 */
+.thought-md-content .chat-font {
+  line-height: 2.05 !important;
+}
+
+/* 段落间距 */
+.thought-md-content p {
+  margin: 0 0 1.1em 0;
+}
+
+.thought-md-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* 标题通用样式 */
+.thought-md-content h1,
+.thought-md-content h2,
+.thought-md-content h3,
+.thought-md-content h4 {
+  margin: 1.3em 0 0.35em 0;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--panel-title);
+}
+
+/* 标题紧跟列表时，列表顶部 margin 收紧 */
+.thought-md-content h1 + ul,
+.thought-md-content h1 + ol,
+.thought-md-content h2 + ul,
+.thought-md-content h2 + ol,
+.thought-md-content h3 + ul,
+.thought-md-content h3 + ol,
+.thought-md-content h4 + ul,
+.thought-md-content h4 + ol {
+  margin-top: 0.2em;
+}
+
+/* 首个标题去掉顶部 margin */
+.thought-md-content h1:first-child,
+.thought-md-content h2:first-child,
+.thought-md-content h3:first-child {
+  margin-top: 0;
+}
+
+/* 各级标题字号微调 */
+.thought-md-content h2 {
+  font-size: 1em;
+}
+
+.thought-md-content h3 {
+  font-size: 0.95em;
+}
+
+/* 列表整体间距与缩进 */
+.thought-md-content ul,
+.thought-md-content ol {
+  margin: 0.5em 0 1em 0;
+  padding-left: 1.4em;
+}
+
+/* 列表项行高与间距 */
+.thought-md-content li {
+  margin-bottom: 0.25em;
+  line-height: 1.75;
+}
+
+.thought-md-content li:last-child {
+  margin-bottom: 0;
+}
+
+/* react-markdown 在 li 内生成的 p 去掉多余 margin */
+.thought-md-content li > p {
+  margin: 0;
+  line-height: 1.75;
+}
+
+/* 加粗文本 */
+.thought-md-content strong {
+  font-weight: 600;
+  color: var(--panel-title);
+}
+
+/* 斜体文本 */
+.thought-md-content em {
+  color: var(--panel-tag-text);
+}
+
+/* 引用块 */
+.thought-md-content blockquote {
+  border-left: 2px solid rgba(74,127,165,0.3);
+  padding: 0.2em 0 0.2em 1em;
+  margin: 0.8em 0;
+  color: var(--panel-label-tertiary);
+  font-style: italic;
+  line-height: 1.85;
+}
+
+/* 行内代码 */
+.thought-md-content code {
+  font-size: 0.87em;
+  background: var(--panel-tag-bg);
+  border-radius: 3px;
+  padding: 0.1em 0.4em;
+  color: var(--panel-accent);
+}
+
+/* 水平分割线 */
+.thought-md-content hr {
+  border: none;
+  border-top: 1px solid var(--panel-divider-strong);
+  margin: 1.2em 0;
+}
+
+/* ---------- 用户上下文区域（字号更小、行高更紧凑） ---------- */
+
+/* userContext 区域：字号更小、行高更紧凑 */
+.thought-md-context.thought-md-content {
+  --alice-font-size: 12px;
+  font-size: 12px !important;
+  line-height: 1.75 !important;
+}
+.thought-md-context.thought-md-content .chat-font {
+  line-height: 1.75 !important;
+}
+.thought-md-context.thought-md-content p {
+  margin: 0 0 0.5em 0;
+}
+.thought-md-context.thought-md-content p:last-child {
+  margin-bottom: 0;
+}
+.thought-md-context.thought-md-content strong {
+  color: var(--panel-label-tertiary);
+}
+.thought-md-context.thought-md-content ul,
+.thought-md-context.thought-md-content ol {
+  margin: 0.3em 0 0.5em 0;
+  padding-left: 1.2em;
+}
+.thought-md-context.thought-md-content li {
+  margin-bottom: 0.15em;
+  line-height: 1.65;
+}
+
+/* ---------- 角标引用（思绪中的 [1] [2] 上标链接） ---------- */
+
+/* 思绪角标引用 */
+.thought-cite-sup {
+  display: inline;
+  font-size: 0.68em;
+  font-weight: 500;
+  line-height: 1;
+  vertical-align: super;
+  margin: 0 1px;
+  color: #8AABCC;
+  text-decoration: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color 0.15s ease;
+}
+/* 可点击的角标链接 */
+a.thought-cite-sup {
+  cursor: pointer;
+}
+a.thought-cite-sup:hover {
+  color: #4A7FA5;
+}
+/* 无链接的纯文本角标 */
+.thought-cite-sup--no-link {
+  cursor: default;
+  color: #AABCCC;
+}
+
+/* ---------- 划词赞同高亮（用户选中文字后的 +1 标记） ---------- */
+
+/* 思绪划词赞同高亮 */
+.thought-plus-one-highlight {
+  background-color: rgba(255, 220, 80, 0.18);
+  border-bottom: 1.5px solid rgba(180, 100, 80, 0.3);
+  padding-bottom: 1px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.thought-plus-one-highlight:hover {
+  background-color: rgba(255, 220, 80, 0.3);
+  border-bottom-color: rgba(180, 100, 80, 0.6);
+}
+
+/* ---------- 模糊遮罩（点击可揭示的隐藏内容） ---------- */
+
+/* 思绪面板高斯模糊 */
+.thought-blur-block {
+  filter: blur(5px);
+  cursor: pointer;
+  transition: filter 0.2s ease;
+  border-radius: 2px;
+  display: inline;
+}
+.thought-blur-block:hover {
+  filter: blur(3px);
+}
+
+/* 游记面板高斯模糊 */
+.journal-blur-block {
+  filter: blur(5px);
+  cursor: pointer;
+  transition: filter 0.2s ease;
+  border-radius: 2px;
+  display: inline;
+}
+.journal-blur-block:hover {
+  filter: blur(3px);
+}

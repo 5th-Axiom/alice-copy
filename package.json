@@ -1,0 +1,19 @@
+{
+  "name": "alice-recovered",
+  "version": "0.5.44-recovered.1",
+  "private": true,
+  "description": "Local, behavior-compatible recovery of Alice Desktop 0.5.44",
+  "scripts": {
+    "start": "./scripts/start-isolated.sh",
+    "start:profile": "./scripts/start-existing-profile.sh",
+    "patch:login-gate": "node ./scripts/patch-login-gate.cjs",
+    "restore:login-gate": "node ./scripts/patch-login-gate.cjs --restore",
+    "patch:a2a4-model": "node ./scripts/patch-a2a4-model-config.cjs",
+    "restore:a2a4-model": "node ./scripts/patch-a2a4-model-config.cjs --restore",
+    "verify": "node ./scripts/verify-recovery.cjs"
+  },
+  "devDependencies": {
+    "@electron/asar": "4.3.0",
+    "electron": "35.7.5"
+  }
+}

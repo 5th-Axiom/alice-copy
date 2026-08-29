@@ -1,0 +1,17 @@
+/.runtime/
+/node_modules/
+/app/node_modules/
+/work/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+*.pem
+*.key
+*.p12
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.alice-backup

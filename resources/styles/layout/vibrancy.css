@@ -1,0 +1,519 @@
+/* ── macOS Tahoe 布局系统 ──
+ * 背景：参考 macOS Tahoe / Apple Music 的双面板布局。
+ * 设计意图：窗口底层是毛玻璃背景，侧边栏「悬浮」其上，
+ * 右侧内容区是一个白色圆角矩形卡片，视觉上像浮在底色上的纸。
+ * 侧边栏收起时用 width + opacity 过渡滑出/收入。
+ */
+
+/* ── 专属图片皮肤稳定层 ──
+ * 背景：根节点 background 无法只模糊图片，filter 会连同正文与控件一起模糊。
+ * 设计意图：用独立、无交互的绝对定位层承载图片；内容层固定在其上方，
+ * custom-theme.css 只需覆盖图片、尺寸、重复、位置、遮罩和 filter。
+ * 关键约束：背景层向视口外扩 32px，避免 blur 产生透明白边；预设主题下保持空背景。
+ */
+.tahoe-root {
+  position: relative;
+  isolation: isolate;
+}
+
+.alice-skin-background {
+  position: absolute;
+  inset: -32px;
+  z-index: 0;
+  pointer-events: none;
+  background: transparent;
+  opacity: 0;
+}
+
+.theme-custom .alice-skin-background {
+  opacity: 1;
+}
+
+.tahoe-app-content-layer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── 图片皮肤可覆盖的稳定信息层 ──
+ * 背景：根节点同时承担 vibrancy-sidebar，无法代表真实左栏；底部导航此前也没有稳定类名。
+ * 设计意图：为 custom-theme.css 提供精确且默认无视觉副作用的覆盖点，
+ * 让照片氛围与会话文字、快捷入口保持独立层级。
+ * 关键约束：真实左栏默认透明；导航坞使用主题材质 token；专属主题仍可在 .theme-custom 下覆盖。
+ */
+.alice-sidebar,
+.alice-sidebar-nav-button {
+  background: transparent;
+}
+
+/* ── 左下高频导航坞 ──
+ * 背景：六个高频入口直接贴在侧栏上时缺少稳定锚点，图片皮肤中的独立圆角卡意外形成更清晰的层级。
+ * 设计意图：保留现有 2×3 DOM 与图标体系，只用一张连续承载卡组织入口；
+ * 七套预设主题通过 token 切换底色、边界与阴影。
+ * 关键约束：六个按钮静止态保持透明，禁止拆成六张常驻小卡；专属 CSS 保留最终覆盖权。
+ */
+.alice-sidebar-bottom-nav {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  margin: 0 10px 10px;
+  padding: 8px;
+  border: 1px solid var(--alice-nav-dock-border);
+  border-radius: 18px;
+  background: var(--alice-nav-dock-bg);
+  box-shadow: var(--alice-nav-dock-shadow);
+  backdrop-filter: blur(20px) saturate(110%);
+  -webkit-backdrop-filter: blur(20px) saturate(110%);
+}
+
+.alice-sidebar-nav-button:hover {
+  background: color-mix(in srgb, var(--alice-accent) 8%, transparent);
+}
+
+.theme-solid .alice-sidebar-bottom-nav {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ── 基础层：窗口底色（侧边栏区域）──
+ * 暖金色调，与右侧纯白卡片形成温暖的冷暖对比。
+ * 透明度 0.25 让桌面壁纸微微透出，同时保留淡淡的金色底调。
+ */
+.vibrancy-sidebar {
+  background: rgba(245, 237, 237, 0.1);
+  backdrop-filter: blur(var(--alice-blur));
+  -webkit-backdrop-filter: blur(var(--alice-blur));
+}
+
+/* ── Tahoe 内容卡片：右侧纯白面板 ── */
+.tahoe-content-card {
+  background: #FFFFFF;
+  /* 四边与窗口及侧栏分界平直衔接；窗口圆角只由最外层 tahoe-root 裁切。 */
+  border-radius: 0 !important;
+}
+
+/* 侧边栏选中项高亮背景 */
+.sidebar-active {
+  background: rgba(180, 180, 180, 0.35);
+}
+
+/* 侧边栏会话标题：用主文字色（最深），让会话标题在列表里最突出。
+   选中态额外加粗（由组件加 .is-active + font-medium）。
+   背景：Tailwind 的 /透明度 修饰符对 var(--alice-*) 形式颜色不生效，
+   且文字深浅应跟随主题，故统一在样式层用 token 控制，不写内联 style。 */
+.sidebar-session-title {
+  color: var(--alice-text);
+}
+
+/* 侧边栏分类/分组标签：用派生淡色（--alice-label-faint），弱化视觉权重。
+   该 token 从各主题的 --alice-muted 派生，换主题自动跟随。
+   hover 时恢复主文字色保证可读。 */
+.sidebar-group-label {
+  color: var(--alice-label-faint);
+}
+.sidebar-group-label:hover {
+  color: var(--alice-text);
+}
+
+/* macOS vibrancy: 内容区（保留兼容，未来子页面可引用） */
+.vibrancy-content {
+  background: transparent;
+}
+/* 标题栏背景（透明，让底层毛玻璃透出） */
+.vibrancy-titlebar {
+  background: transparent;
+}
+
+/* IDE 面板毛玻璃 */
+.vibrancy-ide {
+  background: rgba(245, 243, 238, 0.3);
+  backdrop-filter: blur(var(--alice-blur));
+  -webkit-backdrop-filter: blur(var(--alice-blur));
+}
+
+/* 聊天区域底色 */
+.chat-area-bg {
+  background: transparent;
+}
+
+/* ── Solid 主题（茶会 — 暖金色调） ──
+ * 不透明实色主题，关闭所有 backdrop-filter，适合不支持毛玻璃的平台。
+ */
+
+/* Solid 主题根元素：覆盖全局色彩变量 */
+.theme-solid {
+  background: #F5F3EE;
+  --alice-accent: #B8976A;
+  --alice-card: #F5F3EE;
+  --alice-toast-bg: #F5F3EE;
+  --alice-surface: #F4F2EE;
+  --alice-border: #EBE8E1;
+  --alice-hover: #F1EFEB;
+  --color-bg-primary:   #FAFAF8;
+  --color-bg-secondary: #F5F4F2;
+  --color-bg-tertiary:  #EDECEA;
+  --color-border:  rgba(0, 0, 0, 0.06);
+}
+/* Solid: 侧边栏改为实色背景 */
+.theme-solid .vibrancy-sidebar {
+  background: #F5F3EE;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* Solid: 内容卡片改为实色 */
+.theme-solid .tahoe-content-card {
+  background: #fafaf7;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* Solid: 侧边栏选中项高亮，用金棕色调匹配主题 */
+.theme-solid .sidebar-active {
+  background: rgba(184, 151, 106, 0.18);
+}
+.theme-solid .vibrancy-content {
+  background: transparent;
+}
+.theme-solid .vibrancy-titlebar {
+  background: transparent;
+}
+/* Solid: IDE 面板改为实色 */
+.theme-solid .vibrancy-ide {
+  background: var(--color-bg-primary);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.theme-solid .chat-area-bg {
+  background: transparent;
+}
+
+/* ── Dark 主题 ──
+ * 深色背景 + 半透明侧边栏，保留毛玻璃效果。
+ */
+
+/* Dark 主题根元素 */
+.theme-dark {
+  background: #1A1B1E;
+  color: var(--alice-text);
+}
+/* Dark: 侧边栏深色半透明 + 毛玻璃 */
+.theme-dark .vibrancy-sidebar {
+  background: rgba(34, 35, 39, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+/* Dark: 内容卡片深色实色 */
+.theme-dark .tahoe-content-card {
+  background: #1E1F23;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* Dark: 侧边栏选中项高亮（白色微透明） */
+.theme-dark .sidebar-active {
+  background: rgba(255, 255, 255, 0.08);
+}
+.theme-dark .vibrancy-content {
+  background: transparent;
+}
+.theme-dark .vibrancy-titlebar {
+  background: transparent;
+}
+/* Dark: IDE 面板 */
+.theme-dark .vibrancy-ide {
+  background: var(--color-bg-primary);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.theme-dark .chat-area-bg {
+  background: transparent;
+}
+
+/* 暗色滚动条 */
+.theme-dark ::-webkit-scrollbar-thumb {
+  background: rgba(100, 100, 100, 0.35);
+}
+.theme-dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(130, 130, 130, 0.6);
+}
+
+/* ── Green 青绿护眼主题 ── */
+
+/* Green 主题根元素 */
+.theme-green {
+  background: #E8F0EA;
+}
+/* Green: 侧边栏淡绿半透明 + 毛玻璃 */
+.theme-green .vibrancy-sidebar {
+  background: rgba(220, 235, 225, 0.7);
+  backdrop-filter: blur(var(--alice-blur));
+  -webkit-backdrop-filter: blur(var(--alice-blur));
+}
+/* Green: 内容卡片浅绿白 */
+.theme-green .tahoe-content-card {
+  background: #F5FAF6;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* Green: 侧边栏选中项高亮 */
+.theme-green .sidebar-active {
+  background: rgba(74, 155, 127, 0.12);
+}
+.theme-green .vibrancy-content {
+  background: transparent;
+}
+.theme-green .vibrancy-titlebar {
+  background: transparent;
+}
+/* Green: IDE 面板 */
+.theme-green .vibrancy-ide {
+  background: var(--color-bg-primary);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.theme-green .chat-area-bg {
+  background: transparent;
+}
+
+/* ── Champagne 蓝调主题 ── */
+
+/* Champagne 主题根元素 */
+.theme-champagne {
+  background: #E6EFF6;
+}
+/* Champagne: 侧边栏淡蓝半透明 + 毛玻璃 */
+.theme-champagne .vibrancy-sidebar {
+  background: rgba(210, 225, 240, 0.35);
+  backdrop-filter: blur(var(--alice-blur));
+  -webkit-backdrop-filter: blur(var(--alice-blur));
+}
+/* Champagne: 内容卡片淡蓝白 */
+.theme-champagne .tahoe-content-card {
+  background: #F5F8FC;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* Champagne: 侧边栏选中项高亮 */
+.theme-champagne .sidebar-active {
+  background: rgba(74, 142, 194, 0.12);
+}
+.theme-champagne .vibrancy-content {
+  background: transparent;
+}
+.theme-champagne .vibrancy-titlebar {
+  background: transparent;
+}
+/* Champagne: IDE 面板 */
+.theme-champagne .vibrancy-ide {
+  background: var(--color-bg-primary);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.theme-champagne .chat-area-bg {
+  background: transparent;
+}
+
+/* ── Lavender 梦境薰衣草紫主题 ── */
+
+/* Lavender 主题根元素 */
+.theme-lavender {
+  background: #EBE6F5;
+}
+/* Lavender: 侧边栏淡紫半透明 + 毛玻璃 */
+.theme-lavender .vibrancy-sidebar {
+  background: rgba(225, 218, 238, 0.35);
+  backdrop-filter: blur(var(--alice-blur));
+  -webkit-backdrop-filter: blur(var(--alice-blur));
+}
+/* Lavender: 内容卡片淡紫白 */
+.theme-lavender .tahoe-content-card {
+  background: #F8F6FC;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* Lavender: 侧边栏选中项高亮 */
+.theme-lavender .sidebar-active {
+  background: rgba(139, 106, 174, 0.12);
+}
+.theme-lavender .vibrancy-content {
+  background: transparent;
+}
+.theme-lavender .vibrancy-titlebar {
+  background: transparent;
+}
+/* Lavender: IDE 面板 */
+.theme-lavender .vibrancy-ide {
+  background: var(--color-bg-primary);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.theme-lavender .chat-area-bg {
+  background: transparent;
+}
+
+/* ── Rosegold 玫瑰金主题 ── */
+
+/* Rosegold 主题根元素 */
+.theme-rosegold {
+  background: #F0E5E7;
+}
+/* Rosegold: 侧边栏淡粉半透明 + 毛玻璃 */
+.theme-rosegold .vibrancy-sidebar {
+  background: rgba(238, 218, 220, 0.35);
+  backdrop-filter: blur(var(--alice-blur));
+  -webkit-backdrop-filter: blur(var(--alice-blur));
+}
+/* Rosegold: 内容卡片淡粉白 */
+.theme-rosegold .tahoe-content-card {
+  background: #FCF7F8;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* Rosegold: 侧边栏选中项高亮 */
+.theme-rosegold .sidebar-active {
+  background: rgba(192, 128, 136, 0.12);
+}
+.theme-rosegold .vibrancy-content {
+  background: transparent;
+}
+.theme-rosegold .vibrancy-titlebar {
+  background: transparent;
+}
+/* Rosegold: IDE 面板 */
+.theme-rosegold .vibrancy-ide {
+  background: var(--color-bg-primary);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.theme-rosegold .chat-area-bg {
+  background: transparent;
+}
+
+/* ── 毛玻璃开启修饰类 ──
+ * 背景：毛玻璃效果从薄雾主题独占功能改为独立开关后，
+ * 所有主题都需要支持「根背景半透明 + 侧边栏毛玻璃穿透桌面壁纸」。
+ * 设计意图：开启毛玻璃时，根元素背景改为低透明度 rgba（让 Electron vibrancy 透出），
+ * 侧边栏统一用 0.1 级别的透明度 + backdrop-filter blur（与薄雾一致），
+ * 右侧内容卡片始终保持实色，不做半透明。
+ * 约束：.vibrancy-on / .vibrancy-off 由 App.tsx 动态添加到 <html> 和根容器。
+ */
+
+/* ── 关闭毛玻璃：各主题侧边栏回到各自的实色 ── */
+
+/* 薄雾（glass）：关闭半透明时用非常浅的中性灰，体现薄雾主题的清透气质 */
+.vibrancy-off .vibrancy-sidebar {
+  background: #F0F0EE;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* 金阁（solid）：关闭半透明时用暖黄实色，与主题背景保持一致 */
+.vibrancy-off.theme-solid .vibrancy-sidebar,
+.vibrancy-off .theme-solid .vibrancy-sidebar {
+  background: #F5F3EE;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 夜宴（dark） */
+.vibrancy-off.theme-dark .vibrancy-sidebar,
+.vibrancy-off .theme-dark .vibrancy-sidebar {
+  background: #222327;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* 青园（green） */
+.vibrancy-off.theme-green .vibrancy-sidebar,
+.vibrancy-off .theme-green .vibrancy-sidebar {
+  background: #DCEBE1;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* 蓝池（champagne） */
+.vibrancy-off.theme-champagne .vibrancy-sidebar,
+.vibrancy-off .theme-champagne .vibrancy-sidebar {
+  background: #D2E1F0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* 梦境（lavender） */
+.vibrancy-off.theme-lavender .vibrancy-sidebar,
+.vibrancy-off .theme-lavender .vibrancy-sidebar {
+  background: #E1DAEE;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* 瑰园（rosegold） */
+.vibrancy-off.theme-rosegold .vibrancy-sidebar,
+.vibrancy-off .theme-rosegold .vibrancy-sidebar {
+  background: #EEDADC;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ── 金阁（solid）开启毛玻璃 ── */
+.vibrancy-on.theme-solid,
+.vibrancy-on .theme-solid {
+  background: rgba(245, 243, 238, 0.1);
+}
+.vibrancy-on.theme-solid .vibrancy-sidebar,
+.vibrancy-on .theme-solid .vibrancy-sidebar {
+  background: rgba(245, 243, 238, 0.1);
+  backdrop-filter: blur(var(--alice-blur));
+  -webkit-backdrop-filter: blur(var(--alice-blur));
+}
+
+/* ── 夜宴（dark）开启毛玻璃 ── */
+.vibrancy-on.theme-dark,
+.vibrancy-on .theme-dark {
+  background: rgba(26, 27, 30, 0.55);
+}
+.vibrancy-on.theme-dark .vibrancy-sidebar,
+.vibrancy-on .theme-dark .vibrancy-sidebar {
+  background: rgba(26, 27, 30, 0.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* ── 青园（green）开启毛玻璃 ── */
+.vibrancy-on.theme-green,
+.vibrancy-on .theme-green {
+  background: rgba(232, 240, 234, 0.1);
+}
+.vibrancy-on.theme-green .vibrancy-sidebar,
+.vibrancy-on .theme-green .vibrancy-sidebar {
+  background: rgba(220, 235, 225, 0.1);
+  backdrop-filter: blur(var(--alice-blur));
+  -webkit-backdrop-filter: blur(var(--alice-blur));
+}
+
+/* ── 蓝池（champagne）开启毛玻璃 ── */
+.vibrancy-on.theme-champagne,
+.vibrancy-on .theme-champagne {
+  background: rgba(230, 239, 246, 0.1);
+}
+.vibrancy-on.theme-champagne .vibrancy-sidebar,
+.vibrancy-on .theme-champagne .vibrancy-sidebar {
+  background: rgba(210, 225, 240, 0.1);
+  backdrop-filter: blur(var(--alice-blur));
+  -webkit-backdrop-filter: blur(var(--alice-blur));
+}
+
+/* ── 梦境（lavender）开启毛玻璃 ── */
+.vibrancy-on.theme-lavender,
+.vibrancy-on .theme-lavender {
+  background: rgba(235, 230, 245, 0.1);
+}
+.vibrancy-on.theme-lavender .vibrancy-sidebar,
+.vibrancy-on .theme-lavender .vibrancy-sidebar {
+  background: rgba(225, 218, 238, 0.1);
+  backdrop-filter: blur(var(--alice-blur));
+  -webkit-backdrop-filter: blur(var(--alice-blur));
+}
+
+/* ── 瑰园（rosegold）开启毛玻璃 ── */
+.vibrancy-on.theme-rosegold,
+.vibrancy-on .theme-rosegold {
+  background: rgba(240, 229, 231, 0.1);
+}
+.vibrancy-on.theme-rosegold .vibrancy-sidebar,
+.vibrancy-on .theme-rosegold .vibrancy-sidebar {
+  background: rgba(238, 218, 220, 0.1);
+  backdrop-filter: blur(var(--alice-blur));
+  -webkit-backdrop-filter: blur(var(--alice-blur));
+}

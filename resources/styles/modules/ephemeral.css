@@ -1,0 +1,63 @@
+/* ── 临时话题（Ephemeral Session）颜色体系 ──
+ * 用途：控制临时话题功能的所有视觉样式，包括顶部横幅、图标、标签和下拉菜单。
+ * 分两段：亮色模式默认值 + .theme-dark 暗色覆盖。
+ */
+
+/* 临时话题顶部提示横幅：暖黄底色 + 金色边框 */
+.ephemeral-banner {
+  background-color: #FFF8E1;
+  border-color: #F0D68A;
+  color: #8B6914;
+}
+/* 横幅内的图标（沙漏/闪电等） */
+.ephemeral-icon {
+  color: #D4A017;
+}
+/* 横幅内的文字标签（如"临时话题"） */
+.ephemeral-label {
+  color: #C28B00;
+}
+/* 临时话题下拉菜单容器 */
+.ephemeral-dropdown {
+  background-color: var(--alice-card, #FDFBFA);
+  border: 1px solid var(--alice-border, rgba(215, 190, 195, 0.35));
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.09), 0 2px 6px rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  padding: 2px;
+}
+/* 下拉菜单选项 */
+.ephemeral-dropdown-item {
+  border-radius: 7px;
+  min-height: 44px;
+}
+/* 下拉菜单选项 hover 态 */
+.ephemeral-dropdown-item:hover {
+  background-color: var(--alice-hover, rgba(200, 180, 185, 0.15));
+}
+
+/* ── 暗色模式覆盖 ── */
+
+/* 横幅：低透明度金色底，保持辨识度又不刺眼 */
+.theme-dark .ephemeral-banner {
+  background-color: rgba(212, 160, 23, 0.1);
+  border-color: rgba(212, 160, 23, 0.25);
+  color: #F0D068;
+}
+/* 暗色下图标提亮 */
+.theme-dark .ephemeral-icon {
+  color: #E8B830;
+}
+/* 暗色下标签提亮 */
+.theme-dark .ephemeral-label {
+  color: #E8B830;
+}
+/* 暗色下拉菜单 */
+.theme-dark .ephemeral-dropdown {
+  background-color: var(--alice-card);
+  border-color: var(--alice-border);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.33), 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+/* 暗色下拉选项 hover 态 */
+.theme-dark .ephemeral-dropdown-item:hover {
+  background-color: var(--alice-hover);
+}

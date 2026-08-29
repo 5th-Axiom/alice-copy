@@ -1,0 +1,159 @@
+/*
+ * 背景：正式 ThemePicker 需要呈现八套现有主题配色，同时保持设置页的轻薄平面气质。
+ * 设计意图：复用 PlayGround 已确认的原色微渐变、鼠标反馈、按压与一次性选中动效。
+ * 约束：全部规则必须限定在 .alice-theme-picker，禁止修改全局主题 token 和其他按钮。
+ */
+
+.alice-theme-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.alice-theme-picker .alice-theme-card {
+  --theme-card-bg: #FAFAF7;
+  --theme-card-accent: #3A3A3A;
+  --theme-card-ink: #1A1A1A;
+  --theme-card-muted: #6B6B6B;
+  --theme-card-border: rgba(220, 220, 220, 0.45);
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 108px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px;
+  overflow: hidden;
+  color: var(--theme-card-ink);
+  text-align: left;
+  border: 1px solid var(--theme-card-border);
+  border-radius: 16px;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--theme-card-bg) 96%, white),
+      var(--theme-card-bg) 58%,
+      color-mix(in srgb, var(--theme-card-bg) 97%, var(--theme-card-accent))
+    );
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--theme-card-ink) 5%, transparent);
+  cursor: pointer;
+  appearance: none;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 100ms ease;
+}
+
+.alice-theme-picker .alice-theme-card:hover {
+  border-color: color-mix(in srgb, var(--theme-card-accent) 34%, var(--theme-card-border));
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--theme-card-bg) 93%, white),
+      var(--theme-card-bg) 56%,
+      color-mix(in srgb, var(--theme-card-bg) 95%, var(--theme-card-accent))
+    );
+}
+
+.alice-theme-picker .alice-theme-card:active {
+  transform: translateY(1px) scale(0.995);
+}
+
+.alice-theme-picker .alice-theme-card:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--theme-card-accent) 52%, white);
+  outline-offset: 3px;
+}
+
+.alice-theme-picker .alice-theme-card.is-selected {
+  border-color: var(--theme-card-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--theme-card-accent) 24%, transparent);
+  animation: alice-theme-card-settle 180ms ease-out;
+}
+
+.alice-theme-picker .alice-theme-card-mark {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  border-radius: 3px;
+  background: var(--theme-card-accent);
+}
+
+.alice-theme-picker .alice-theme-card-copy {
+  display: block;
+  min-width: 0;
+  margin-top: auto;
+}
+
+.alice-theme-picker .alice-theme-card-copy strong,
+.alice-theme-picker .alice-theme-card-copy small {
+  display: block;
+}
+
+.alice-theme-picker .alice-theme-card-copy strong {
+  margin-bottom: 4px;
+  color: var(--theme-card-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.alice-theme-picker .alice-theme-card-copy small {
+  overflow: hidden;
+  color: var(--theme-card-muted);
+  font-size: 10px;
+  line-height: 1.55;
+  text-overflow: ellipsis;
+  white-space: pre-line;
+}
+
+.alice-theme-picker .alice-theme-card-check {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid color-mix(in srgb, var(--theme-card-ink) 22%, transparent);
+  border-radius: 999px;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.alice-theme-picker .alice-theme-card.is-selected .alice-theme-card-check {
+  border-color: var(--theme-card-accent);
+  background: var(--theme-card-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-card-bg) 72%, transparent);
+}
+
+.alice-theme-picker .alice-theme-card:disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+}
+
+@keyframes alice-theme-card-settle {
+  from {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme-card-accent) 8%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--theme-card-accent) 24%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alice-theme-picker .alice-theme-card,
+  .alice-theme-picker .alice-theme-card-check {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .alice-theme-picker .alice-theme-card:active {
+    transform: none !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .alice-theme-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

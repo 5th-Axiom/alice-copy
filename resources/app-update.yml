@@ -1,0 +1,3 @@
+provider: generic
+url: https://dl.alice.miyang.cn/releases/
+updaterCacheDirName: alice-updater

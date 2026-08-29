@@ -1,0 +1,52 @@
+/* ── 全局滚动条 ──
+ * 用途：统一全局滚动条样式（极细、半透明），含稳定滚动和隐藏滚动条辅助类
+ */
+
+/* 全局滚动条尺寸（3px 极细风格） */
+::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+/* 滚动条轨道透明 */
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+/* 滚动条滑块（半透明灰色） */
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 207, 199, 0.35);
+  border-radius: 2px;
+  transition: background 0.2s ease;
+}
+/* 滑块悬停加深 */
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(181, 176, 168, 0.6);
+}
+
+/* 防止滚动条出现/消失时内容跳变：overlay 模式，滚动条悬浮在内容上不占位 */
+.scroll-stable {
+  overflow-y: overlay;
+}
+
+/* 隐藏滚动条但保留滚动功能 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 输入框专属细滚动条 */
+.chat-textarea::-webkit-scrollbar {
+  width: 3px;
+}
+.chat-textarea::-webkit-scrollbar-track {
+  background: transparent;
+}
+.chat-textarea::-webkit-scrollbar-thumb {
+  background: rgba(180, 175, 168, 0.5);
+  border-radius: 2px;
+}
+.chat-textarea::-webkit-scrollbar-thumb:hover {
+  background: rgba(150, 145, 138, 0.7);
+}

@@ -1,0 +1,138 @@
+/* ── Moments 动态卡片 & Persona 人设页 ──
+ * 用途：控制朋友圈动态卡片的底色，以及"艾莉"人设页在暗色模式下
+ * 强制保持亮色风格的全套变量覆盖、渐变遮罩和画廊切换动效。
+ */
+
+/* 动态卡片底色：半透明白，悬停时加深 */
+.moments-card {
+  background-color: rgba(255, 255, 255, 0.6);
+}
+.moments-card:hover {
+  background-color: rgba(255, 255, 255, 0.8);
+}
+/* 暗色下动态卡片：微弱白色透出，避免纯黑 */
+.theme-dark .moments-card {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+.theme-dark .moments-card:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* 艾莉页面滚动区在暗色主题下保持亮色背景 */
+.theme-dark .persona-scroll-area {
+  background-color: #fafaf7;
+}
+
+/* 艾莉页面在暗色主题下保持亮色风格：重设所有设计 token */
+.theme-dark .persona-tab-light {
+  --alice-bg: #fafaf7;
+  --alice-card: #F5F3EE;
+  --alice-surface: #F4F2EE;
+  --alice-border: #EBE8E1;
+  --alice-hover: #F1EFEB;
+  --alice-text: #1A1714;
+  --alice-muted: #6B6460;
+  --alice-accent: #5B8FB9;
+  --alice-accent-warm: #C9A96E;
+  background-color: #fafaf7;
+  color: #1A1714;
+}
+/* 亮色区域内的白色/卡片底色统一 */
+.theme-dark .persona-tab-light .bg-white,
+.theme-dark .persona-tab-light .bg-alice-card {
+  background-color: #F5F3EE !important;
+}
+/* 亮色区域内半透明 surface */
+.theme-dark .persona-tab-light .bg-alice-surface\/60 {
+  background-color: rgba(244, 242, 238, 0.6) !important;
+}
+/* 亮色区域内链接色 */
+.theme-dark .persona-tab-light a {
+  color: #5B8FB9;
+}
+/* 亮色区域内表单控件：白底 + 深色文字 */
+.theme-dark .persona-tab-light input,
+.theme-dark .persona-tab-light select,
+.theme-dark .persona-tab-light textarea {
+  background-color: white !important;
+  color: #1A1714 !important;
+  border-color: #E8E4DC !important;
+}
+
+/* 艾莉页面 Hero Banner 底部渐变 */
+.persona-hero-fade {
+  background: linear-gradient(to top, #fafaf7 0%, rgba(250,250,247,0.3) 40%, transparent 70%);
+}
+/* 暗色下 Hero 渐变融入深色页面底 */
+.theme-dark .persona-hero-fade {
+  background: linear-gradient(to top, #1A1B1E 0%, rgba(26,27,30,0.3) 40%, transparent 70%);
+}
+/* 亮色区域内 Hero 渐变保持亮色 */
+.theme-dark .persona-tab-light .persona-hero-fade {
+  background: linear-gradient(to top, #fafaf7 0%, rgba(250,250,247,0.3) 40%, transparent 70%);
+}
+
+/* 朋友卡片图片底部渐变 */
+.persona-card-fade {
+  background: linear-gradient(to top, white 0%, rgba(255,255,255,0.85) 40%, transparent 100%);
+}
+/* 暗色下朋友卡片渐变融入深色底 */
+.theme-dark .persona-card-fade {
+  background: linear-gradient(to top, #222327 0%, rgba(34,35,39,0.85) 40%, transparent 100%);
+}
+/* 亮色区域内朋友卡片渐变保持白色 */
+.theme-dark .persona-tab-light .persona-card-fade {
+  background: linear-gradient(to top, white 0%, rgba(255,255,255,0.85) 40%, transparent 100%);
+}
+
+/* 人设页画廊切换动效 — cross-fade */
+@keyframes personaCrossFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes personaFadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+/* 保留旧类名兼容 */
+.persona-gallery-fade {
+  animation: personaCrossFadeIn 500ms ease-out forwards;
+}
+
+/* ── 设置页 Tab 切换入场动画 ──
+ * 用途：设置页右侧内容区切换 Tab 时，新内容从轻微缩小+透明状态
+ * 放大淡入到位，营造呼吸感。退场由 React 条件渲染瞬间卸载处理。
+ */
+@keyframes settingsTabEnter {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.settings-tab-enter {
+  animation: settingsTabEnter 280ms ease-out both;
+}
+
+/* ── 发帖弹窗 AI 配文候选生成中的骨架屏 ──
+ * 背景：原先直接用 Tailwind 的 animate-pulse（透明度 0.5↔1 呼吸），
+ * 在浅色底上几乎看不出来，实机反馈是「动画非常不明显」，等待期像卡住了。
+ * 设计意图：改成横向扫光。位移比透明度更容易被余光捕捉，一眼就知道还在跑；
+ * 亮色主题用压暗的高光、暗色主题用提亮的高光，保证两套皮肤下对比度都够。
+ * 约束：高光宽度靠 background-size 放大到 220% 得到，条形本身宽度由调用方决定，
+ * 不要改成固定 px，否则窄条上扫光会一闪而过。
+ */
+@keyframes captionSkeletonSweep {
+  from { background-position: 150% 0; }
+  to   { background-position: -150% 0; }
+}
+.caption-skeleton-bar {
+  background-color: var(--alice-hover);
+  background-image: linear-gradient(90deg, transparent 18%, rgba(0, 0, 0, 0.10) 50%, transparent 82%);
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: captionSkeletonSweep 1.25s linear infinite;
+}
+.theme-dark .caption-skeleton-bar {
+  background-image: linear-gradient(90deg, transparent 18%, rgba(255, 255, 255, 0.16) 50%, transparent 82%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .caption-skeleton-bar { animation-duration: 3s; }
+}

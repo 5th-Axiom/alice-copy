@@ -1,0 +1,161 @@
+/* ── 模态框系统 ──
+   覆盖：遮罩层动画、模态框进入动效、
+         各主题下遮罩激活时的毛玻璃降级补偿、
+         通用 fade-in / slide-in 动画、系统 Toast */
+
+/* 遮罩层淡入动画 */
+@keyframes fadeInOverlay {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+/* 模态框从底部滑入动画 */
+@keyframes slideUpModal {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 背景：Chromium 不会插值 backdrop-filter，本项目全部遮罩通过已注册的长度变量实现平滑模糊。
+   设计意图：遮罩节点挂载时立即关闭底层 vibrancy，随后只让遮罩自身从透明、清晰过渡到变暗、模糊，
+   避免底部内容在首帧保留双重毛玻璃或透出桌面。
+   关键约束：--overlay-blur 必须注册为 <length>；所有模态框继续使用独立的 modal-overlay 元素。 */
+@property --overlay-blur {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* 模态框遮罩：transition 驱动，blur + opacity 平滑渐入 */
+.modal-overlay {
+  --overlay-blur: 0px;
+  opacity: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(var(--overlay-blur));
+  -webkit-backdrop-filter: blur(var(--overlay-blur));
+  transition: opacity 0.2s ease-out, --overlay-blur 0.2s ease-out;
+}
+.modal-overlay.active {
+  opacity: 1;
+  --overlay-blur: 6px;
+}
+
+/* 模态框层级兜底：
+   背景：modal-overlay 使用 backdrop-filter，在 Electron/WebKit 下偶发遮罩层压过同级内容，
+     表现为左侧图片还可见、右侧文字/输入区域被模糊且无法点击。
+   设计意图：统一让遮罩后面的已定位内容层浮到遮罩上方，避免每个模态框都重复写 z-10。
+   约束：只提升已有定位语义的兄弟内容层；图片 Lightbox 单独补 position，避免影响普通布局。 */
+.modal-overlay ~ :where(.relative, .absolute, .fixed) {
+  z-index: 10;
+}
+
+.modal-overlay ~ img {
+  position: relative;
+  z-index: 10;
+}
+
+/* 有模态框节点时立刻关掉底层毛玻璃，避免首帧与底部出现双重 blur 叠加。 */
+html:has(.modal-overlay) .vibrancy-sidebar,
+html:has(.modal-overlay) .vibrancy-content,
+html:has(.modal-overlay) .vibrancy-ide,
+html:has(.modal-overlay) .tahoe-content-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* 底层背景补偿：关掉毛玻璃后用不透明色兜底，防止穿透到桌面 */
+html:has(.modal-overlay) .vibrancy-sidebar {
+  background-color: #EDEAE5 !important;
+}
+html:has(.modal-overlay) .tahoe-content-card {
+  background-color: #FFFFFF !important;
+}
+html:has(.modal-overlay) .vibrancy-content {
+  background-color: #fafaf7 !important;
+}
+html:has(.modal-overlay) .theme-dark .vibrancy-sidebar,
+html.theme-dark:has(.modal-overlay) .vibrancy-sidebar {
+  background-color: #222327 !important;
+}
+html:has(.modal-overlay) .theme-dark .tahoe-content-card,
+html.theme-dark:has(.modal-overlay) .tahoe-content-card {
+  background-color: #1E1F23 !important;
+}
+html:has(.modal-overlay) .theme-dark .vibrancy-content,
+html.theme-dark:has(.modal-overlay) .vibrancy-content {
+  background-color: #1A1B1E !important;
+}
+/* 青绿主题 modal fallback */
+html:has(.modal-overlay) .theme-green .vibrancy-sidebar,
+html.theme-green:has(.modal-overlay) .vibrancy-sidebar {
+  background-color: #DCE8DE !important;
+}
+html:has(.modal-overlay) .theme-green .tahoe-content-card,
+html.theme-green:has(.modal-overlay) .tahoe-content-card {
+  background-color: #F5FAF6 !important;
+}
+html:has(.modal-overlay) .theme-green .vibrancy-content,
+html.theme-green:has(.modal-overlay) .vibrancy-content {
+  background-color: #EFF5F0 !important;
+}
+/* 蓝调主题 modal fallback */
+html:has(.modal-overlay) .theme-champagne .vibrancy-sidebar,
+html.theme-champagne:has(.modal-overlay) .vibrancy-sidebar {
+  background-color: #D0DFED !important;
+}
+html:has(.modal-overlay) .theme-champagne .tahoe-content-card,
+html.theme-champagne:has(.modal-overlay) .tahoe-content-card {
+  background-color: #F5F8FC !important;
+}
+html:has(.modal-overlay) .theme-champagne .vibrancy-content,
+html.theme-champagne:has(.modal-overlay) .vibrancy-content {
+  background-color: #EFF4F9 !important;
+}
+/* 梦境主题 modal fallback */
+html:has(.modal-overlay) .theme-lavender .vibrancy-sidebar,
+html.theme-lavender:has(.modal-overlay) .vibrancy-sidebar {
+  background-color: #DDD6EC !important;
+}
+html:has(.modal-overlay) .theme-lavender .tahoe-content-card,
+html.theme-lavender:has(.modal-overlay) .tahoe-content-card {
+  background-color: #F8F6FC !important;
+}
+html:has(.modal-overlay) .theme-lavender .vibrancy-content,
+html.theme-lavender:has(.modal-overlay) .vibrancy-content {
+  background-color: #F3F0F8 !important;
+}
+
+/* 玫瑰金主题 modal fallback */
+html:has(.modal-overlay) .theme-rosegold .vibrancy-sidebar,
+html.theme-rosegold:has(.modal-overlay) .vibrancy-sidebar {
+  background-color: #E5D5D8 !important;
+}
+html:has(.modal-overlay) .theme-rosegold .tahoe-content-card,
+html.theme-rosegold:has(.modal-overlay) .tahoe-content-card {
+  background-color: #FCF7F8 !important;
+}
+html:has(.modal-overlay) .theme-rosegold .vibrancy-content,
+html.theme-rosegold:has(.modal-overlay) .vibrancy-content {
+  background-color: #F8F0F0 !important;
+}
+
+/* 通用 fade-in */
+.animate-fade-in {
+  animation: fadeIn 180ms ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 模态框进入动画（弹性缓动） */
+.animate-modal-enter {
+  animation: modalEnter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes modalEnter {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 系统消息 Toast 从右侧滑入 */
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(100%); }
+  to   { opacity: 1; transform: translateX(0); }
+}

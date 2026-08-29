@@ -1,0 +1,159 @@
+/* ── 代码块、Mermaid 图表、消息动效、流式渲染 ──
+   覆盖：代码高亮区域、行号、Mermaid SVG、打字光标、
+         消息进入/思考/流式 chunk 动画、蛐蛐行 */
+
+/* 代码块容器：等宽字体、背景色、溢出滚动 */
+.code-block {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  background: var(--alice-code-bg);
+  border-radius: 0;
+  padding: 12px 0;
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 0;
+}
+/* highlight.js 渲染的 <code> 去掉自带背景 */
+.code-block code.hljs {
+  background: transparent;
+  padding: 0;
+}
+/* 代码表格布局（行号 + 代码内容两列） */
+.code-table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  width: 100%;
+}
+/* 行号列：右对齐、半透明、不可选中 */
+.code-line-number {
+  user-select: none;
+  -webkit-user-select: none;
+  text-align: right;
+  padding: 0 12px 0 14px;
+  color: var(--alice-muted, #999);
+  opacity: 0.4;
+  font-size: 11px;
+  vertical-align: top;
+  width: 1%;
+  white-space: nowrap;
+}
+/* 代码内容列 */
+.code-line-content {
+  padding: 0 14px 0 0;
+  white-space: pre;
+}
+/* 悬停行高亮：行号加深 + 内容行微弱底色 */
+.code-line:hover .code-line-number {
+  opacity: 0.8;
+}
+.code-line:hover .code-line-content {
+  background: rgba(0,0,0,0.03);
+}
+/* 暗色主题下代码块背景 & 悬停色适配 */
+.theme-dark .code-block {
+  background: var(--alice-surface);
+}
+.theme-dark .code-line:hover .code-line-content {
+  background: rgba(255,255,255,0.03);
+}
+
+/* Mermaid 图表样式 */
+.mermaid-diagram svg {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* 打字光标动效 */
+.cursor-blink::after {
+  content: '|';
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* 消息进入动效 */
+.message-enter {
+  animation: messageIn var(--alice-transition-normal) ease-out;
+}
+@keyframes messageIn {
+  from { opacity: 0; transform: translateY(var(--alice-anim-distance)); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 思考动效 — Bouncing Dots */
+.thinking-dots {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 20px;
+}
+/* 思考圆点：尺寸、颜色、弹跳动画 */
+.thinking-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--alice-accent);
+  animation: bounceDot 1.2s ease-in-out infinite;
+}
+/* 三颗圆点依次延迟，形成波浪弹跳效果 */
+.thinking-dot:nth-child(1) { animation-delay: 0s; }
+.thinking-dot:nth-child(2) { animation-delay: 0.18s; }
+.thinking-dot:nth-child(3) { animation-delay: 0.36s; }
+@keyframes bounceDot {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-8px);
+    opacity: 1;
+  }
+}
+
+/* 流式文字 chunk 渐显 */
+@keyframes chunkFadeIn {
+  from { opacity: 0; transform: translateY(2px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+/* 流式输出的文字片段容器 */
+.stream-chunk {
+  display: inline;
+  animation: chunkFadeIn 160ms ease-out forwards;
+}
+
+/* 蛐蛐行：旁白/内心OS，width:fit-content 让雾效不超出文字范围 */
+.ququ-line {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  font-size: 0.75rem;
+  color: var(--color-alice-muted, #7a7268);
+  opacity: 0.7;
+  margin: 0.5rem 0;
+  line-height: 1.6;
+}
+
+/* 💭 前缀图标 */
+.ququ-prefix {
+  display: inline;
+}
+
+/* 蛐蛐行内部 Markdown 容器：行内展示，去掉 ReactMarkdown 默认的 p 标签上下间距 */
+.ququ-md {
+  display: inline;
+}
+.ququ-md p {
+  display: inline;
+  margin: 0;
+}
+.ququ-md strong {
+  font-weight: 600;
+  color: inherit;
+}
+.ququ-md em {
+  font-style: italic;
+  color: inherit;
+}

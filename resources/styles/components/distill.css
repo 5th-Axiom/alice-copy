@@ -1,0 +1,30 @@
+/* ── 萃取模式视觉 ──
+   背景：萃取模式帮用户把模糊想法萃取成核心信念，氛围应安静、向内、有沉淀感。
+   设计意图：与追问（红）、梳理（蓝）、脑暴（金）区分，萃取用青绿（teal）。
+   模式标识收敛到输入框本身（描边 + 淡底 + 柔光 ring，见 ChatInput），
+   对话面板保持干净，不加氛围光。此处只保留「正文加粗青绿底高亮」这一对萃取
+   内容有实际语义的强调（信念陈述、核心问句）。 */
+.distill-active {
+  position: relative;
+}
+
+/* ── 萃取模式下的「核心信念高亮」 ──
+   背景：萃取模式里 AI 会把「核心信念陈述 / 需要用户确认的关键判断」用 markdown 加粗 **...** 标记。
+   设计意图：在 distill-active 容器内，把正文加粗（<strong>）渲染成青绿底高亮 + 青绿字，
+   像一枚沉静的印记，让用户一眼看到被萃取出的信念。
+   约束：只命中 AI 气泡正文里的 <strong>（用 .chat-font 限定），不影响标题/代码/用户气泡，
+   也不影响其他模式（选择器以 .distill-active 开头）。 */
+.distill-active .chat-font strong {
+  background: rgba(47, 143, 127, 0.12);
+  color: #2f8f7f;
+  font-weight: 600;
+  padding: 0.5px 5px;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.theme-dark .distill-active .chat-font strong {
+  background: rgba(64, 180, 160, 0.20);
+  color: #6fd4c2;
+}

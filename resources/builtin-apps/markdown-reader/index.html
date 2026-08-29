@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown 阅读器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-light">
+
+  <!-- ═══ 书库视图 ═══ -->
+  <div id="libraryView" class="view active">
+    <div class="library-container">
+      <div class="library-header">
+        <div>
+          <h1 class="library-title">Markdown 阅读器</h1>
+          <p class="library-subtitle">选择一本书开始阅读</p>
+        </div>
+        <button class="add-dir-btn" id="addDirBtn" title="添加书库目录">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/><path d="M12 5v14"/>
+          </svg>
+          添加目录
+        </button>
+      </div>
+
+      <!-- 已配置目录 -->
+      <div class="dir-tags" id="dirTags"></div>
+
+      <!-- 搜索 -->
+      <div class="search-box" id="searchBox" style="display:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="搜索书籍…">
+      </div>
+
+      <!-- 书籍网格 -->
+      <div class="books-grid" id="booksGrid"></div>
+
+      <!-- 空状态 -->
+      <div class="empty-state" id="emptyState">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          <path d="M12 6v7"/><path d="M15 10h-6"/>
+        </svg>
+        <p class="empty-main">还没有书库目录</p>
+        <p class="empty-hint">点击上方「添加目录」，选择包含 Markdown 文件的文件夹</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 阅读器视图 ═══ -->
+  <div id="readerView" class="view">
+    <!-- 顶部导航 -->
+    <header class="header" id="readerHeader">
+      <div class="header-left">
+        <button class="back-btn" id="backBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          返回
+        </button>
+        <div class="book-title" id="bookTitle"></div>
+      </div>
+      <div class="control-panel">
+        <!-- 播放/暂停 -->
+        <button class="control-btn play-btn" id="playPauseBtn" title="自动阅读">
+          <svg id="playIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="6 3 20 12 6 21 6 3"/>
+          </svg>
+          <svg id="pauseIcon" style="display:none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+          </svg>
+        </button>
+        <!-- 速度 -->
+        <div class="speed-control">
+          <button class="control-btn sm" id="speedDownBtn" title="减速">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <span class="speed-display" id="speedDisplay">3</span>
+          <button class="control-btn sm" id="speedUpBtn" title="加速">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+        <!-- 分隔 -->
+        <div class="nav-sep"></div>
+        <!-- 章节导航 -->
+        <button class="control-btn" id="prevChapterBtn" title="上一章">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span class="chapter-info" id="chapterInfo">-</span>
+        <button class="control-btn" id="nextChapterBtn" title="下一章">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <!-- 分隔 -->
+        <div class="nav-sep"></div>
+        <!-- 目录 -->
+        <button class="control-btn" id="tocBtn" title="目录">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+            <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+          </svg>
+        </button>
+        <!-- 设置 -->
+        <button class="control-btn" id="settingsBtn" title="阅读设置">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.47a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.39a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 目录侧边栏 -->
+    <div class="toc-overlay" id="tocOverlay"></div>
+    <aside class="toc-sidebar" id="tocSidebar">
+      <div class="toc-header">
+        <h3>目录</h3>
+        <button class="toc-close-btn" id="tocCloseBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="toc-list" id="tocList"></div>
+    </aside>
+
+    <!-- 设置面板 -->
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-content">
+        <h3>阅读设置</h3>
+        <div class="setting-item">
+          <label>字体大小</label>
+          <div class="setting-control">
+            <button class="setting-btn" id="fontSizeDown">-</button>
+            <span id="fontSizeDisplay">18px</span>
+            <button class="setting-btn" id="fontSizeUp">+</button>
+          </div>
+        </div>
+        <div class="setting-item">
+          <label>阅读主题</label>
+          <div class="theme-options">
+            <button class="theme-btn active" data-theme="light">
+              <div class="theme-preview" style="background:#fff;border:1px solid #ddd"></div>浅色
+            </button>
+            <button class="theme-btn" data-theme="sepia">
+              <div class="theme-preview" style="background:#f6f1e5;border:1px solid #d4cbb8"></div>护眼
+            </button>
+            <button class="theme-btn" data-theme="dark">
+              <div class="theme-preview" style="background:#181818;border:1px solid #333"></div>深色
+            </button>
+          </div>
+        </div>
+        <div class="setting-item">
+          <label>页面宽度</label>
+          <div class="setting-control">
+            <button class="setting-btn" id="widthDown">-</button>
+            <span id="widthDisplay">800px</span>
+            <button class="setting-btn" id="widthUp">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 阅读内容 -->
+    <div class="content-wrapper">
+      <div class="content-container" id="contentContainer">
+        <div class="markdown-content" id="markdownContent">
+          <div class="loading">正在加载</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 阅读进度条 -->
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

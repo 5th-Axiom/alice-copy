@@ -1,0 +1,95 @@
+/* ── 全局 Reset ──
+ * 用途：全局盒模型、选中行为、字体渲染、品牌样式、拖拽区域等基础重置
+ */
+
+/* 所有元素默认 border-box 且禁止选中（防止误选 UI 元素） */
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 禁止图片拖拽（防止头像/表情被拖出窗口） */
+img {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+/* 消息内容、输入框、文件预览允许选中（尊重 .select-none） */
+.selectable,
+.selectable *:not(.select-none):not(.select-none *) {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+
+/**
+ * 只开选中、不动配色的版本。
+ * 背景：`.selectable` 在 dark-overrides.css 里还兼着一条 `.theme-dark .selectable *
+ *   { color: var(--alice-text) }`——那是为对话气泡的 Markdown 统一文字色写的，特异度
+ *   (0,2,0) 高于 Tailwind 的单类颜色（0,1,0）。自带配色的卡片（塔罗夜的琥珀金 + 紫）
+ *   一旦挂上 .selectable，整卡文字会被压成默认色。
+ * 设计意图：把「允许选中」与「统一文字色」两件事拆开，需要复制但自带配色的容器用这个类。
+ * 关键约束：同样尊重 .select-none 子树（可点击的牌、按钮仍禁选，免得拖出蓝色选区）。
+ */
+.selectable-text,
+.selectable-text *:not(.select-none):not(.select-none *) {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+
+/* 输入控件始终允许选中文本 */
+input, textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* body 全局字体、颜色、渲染优化 */
+body {
+  font-family: var(--alice-font-family);
+  font-size: var(--alice-font-size);
+  background: transparent;
+  color: var(--alice-text);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  letter-spacing: -0.011em;
+}
+
+/* Alice 专属样式 */
+/* 品牌标题字体（用于大标题、欢迎语等） */
+.alice-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: var(--alice-text);
+  letter-spacing: -0.02em;
+}
+
+/* 品牌斜体强调（用于 "Alice" 字样等品牌标识） */
+.alice-brand {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  color: var(--alice-accent);
+  letter-spacing: -0.015em;
+}
+
+/* Titlebar drag */
+/* Electron 窗口拖拽区域与非拖拽区域 */
+.titlebar-drag {
+  -webkit-app-region: drag;
+}
+.titlebar-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* 消息底部操作按钮：不可被文本选中 */
+.msg-actions,
+.msg-actions * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+/* 模型图标暗黑模式自适应：SVG 通过 <img> 加载时 currentColor 不生效，需要 filter 反色 */
+.theme-dark .model-icon-adaptive {
+  filter: brightness(0) invert(1);
+}

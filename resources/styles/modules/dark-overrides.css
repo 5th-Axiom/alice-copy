@@ -1,0 +1,466 @@
+/* ── 暗黑模式全局覆盖 ──
+ * 用途：作为最终暗色适配层，必须在所有模块之后加载。
+ * 覆盖 Tailwind 工具类和 HTML 原生元素在 .theme-dark 下的颜色，
+ * 包括：背景、文字、边框、阴影、表单控件、代码块、Callout 等。
+ */
+
+/* ━━ 通用背景 ━━ */
+
+/* bg-white → 深色卡片底 */
+.theme-dark .bg-white {
+  background-color: var(--alice-card) !important;
+}
+
+/* ━━ 聊天输入框卡片 ━━ */
+
+/* 薄雾模式下半透明，体现毛玻璃质感 */
+.chat-input-card {
+  background: rgba(252, 252, 250, 0.72) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* 茶会模式：纯色不透明，和整体风格保持一致 */
+.theme-solid .chat-input-card {
+  background: #fafaf7 !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 半透明关闭时：输入框同样改为纯色 */
+.vibrancy-off .chat-input-card {
+  background: #fafaf7 !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.vibrancy-off.theme-dark .chat-input-card,
+.vibrancy-off .theme-dark .chat-input-card {
+  background: var(--alice-surface) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 暗色模式：加深背景，与页面背景融合 */
+.theme-dark .chat-input-card {
+  background: var(--alice-surface) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 聊天输入框边框：静止态保持可辨轮廓，并按 hover、focus 逐级增强 */
+.chat-input-border {
+  border-color: color-mix(in srgb, var(--alice-accent) 18%, transparent) !important;
+  transition: border-color 0.15s ease;
+}
+.chat-input-border:hover {
+  border-color: color-mix(in srgb, var(--alice-accent) 26%, transparent) !important;
+}
+.chat-input-border:focus-within {
+  border-color: color-mix(in srgb, var(--alice-accent) 50%, transparent) !important;
+}
+
+/* ━━ 气泡 & 文字 ━━ */
+
+/* 用户消息气泡在暗色下跟随主题色 */
+.theme-dark .user-bubble {
+  background-color: var(--alice-accent) !important;
+  color: #1A1510 !important;
+}
+
+/* ━━ 表单控件统一暗色 ━━ */
+
+/* input / select / textarea（透明背景的聊天输入框除外） */
+.theme-dark input:not(.chat-input-transparent),
+.theme-dark select,
+.theme-dark textarea:not(.chat-input-transparent) {
+  background-color: var(--alice-surface) !important;
+  color: var(--alice-text) !important;
+  border-color: var(--alice-border) !important;
+}
+/* placeholder 文字柔化 */
+.theme-dark input::placeholder,
+.theme-dark textarea::placeholder {
+  color: var(--alice-muted) !important;
+  opacity: 0.6;
+}
+
+/* ━━ 表格 ━━ */
+
+/* 表格暗色 */
+.theme-dark table {
+  border-color: var(--alice-border);
+}
+.theme-dark th,
+.theme-dark td {
+  border-color: var(--alice-border) !important;
+  background-color: transparent;
+}
+/* 表头加深 */
+.theme-dark th {
+  background-color: var(--alice-surface);
+}
+
+/* ━━ 对话气泡中的 Markdown 文字色 ━━ */
+
+.theme-dark .text-alice-text,
+.theme-dark .selectable,
+.theme-dark .selectable * {
+  color: var(--alice-text);
+}
+
+/* bg-alice-bg → 跟随暗色 */
+.theme-dark .bg-alice-bg {
+  background-color: var(--alice-bg) !important;
+}
+
+/* ━━ 代码 ━━ */
+
+/* 行内代码 */
+.theme-dark code:not([class*="language-"]) {
+  background-color: var(--alice-surface);
+  color: var(--alice-text);
+}
+
+/* pre 代码块 */
+.theme-dark pre {
+  background-color: var(--alice-surface) !important;
+  color: var(--alice-text);
+}
+
+/* ━━ 排版元素 ━━ */
+
+/* hr 分割线 */
+.theme-dark hr {
+  border-color: var(--alice-border);
+}
+
+/* blockquote 引用块 */
+.theme-dark blockquote {
+  border-left-color: var(--alice-border);
+  color: var(--alice-muted);
+}
+
+/* ━━ 阴影 ━━ */
+
+/* shadow 调暗：各尺寸统一加重黑色透明度 */
+.theme-dark .shadow-card { box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+.theme-dark .shadow-card-hover { box-shadow: 0 2px 10px rgba(0,0,0,0.4); }
+.theme-dark .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+.theme-dark .shadow-lg { box-shadow: 0 4px 16px rgba(0,0,0,0.5); }
+.theme-dark .shadow-xl { box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+.theme-dark .shadow-2xl { box-shadow: 0 12px 32px rgba(0,0,0,0.6); }
+
+/* ━━ 链接 & 分割线 ━━ */
+
+/* 链接颜色 */
+.theme-dark a {
+  color: var(--alice-accent);
+}
+
+/* divide 分割线颜色 */
+.theme-dark [class*="divide-alice-border"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--alice-border);
+}
+
+/* ━━ Tailwind 色阶覆盖（badge / tag 等浅色工具类） ━━ */
+
+/* 浅色背景的 badge / tag：50 阶 → 微透明白 */
+.theme-dark .bg-blue-50,
+.theme-dark .bg-green-50,
+.theme-dark .bg-yellow-50,
+.theme-dark .bg-red-50,
+.theme-dark .bg-amber-50,
+.theme-dark .bg-orange-50,
+.theme-dark .bg-emerald-50 {
+  background-color: rgba(255,255,255,0.06) !important;
+}
+/* 100 阶 → 稍亮的透明白 */
+.theme-dark .bg-blue-100,
+.theme-dark .bg-green-100,
+.theme-dark .bg-yellow-100,
+.theme-dark .bg-red-100,
+.theme-dark .bg-orange-100,
+.theme-dark .bg-amber-100,
+.theme-dark .bg-sky-50 {
+  background-color: rgba(255,255,255,0.1) !important;
+}
+
+/* 浅色 border 在暗色下柔化 */
+.theme-dark .border-blue-200,
+.theme-dark .border-gray-200,
+.theme-dark .border-green-200,
+.theme-dark .border-red-200,
+.theme-dark .border-sky-200 {
+  border-color: rgba(255,255,255,0.06) !important;
+}
+/* 浅色文字 badge 在暗色下提亮 */
+.theme-dark .text-blue-600 { color: #7DB8DD !important; }
+.theme-dark .text-blue-700 { color: #7DB8DD !important; }
+.theme-dark .text-gray-500 { color: var(--alice-muted) !important; }
+.theme-dark .text-gray-600 { color: var(--alice-muted) !important; }
+.theme-dark .text-gray-700 { color: var(--alice-text) !important; }
+.theme-dark .bg-gray-50 {
+  background-color: rgba(255,255,255,0.06) !important;
+}
+
+/* ━━ 全局兜底 ━━ */
+
+/* 暗色模式全局 border-color 兜底（:where 低优先级，可被具体类覆盖） */
+.theme-dark :where(*),
+.theme-dark :where(*::before),
+.theme-dark :where(*::after) {
+  border-color: var(--alice-border);
+}
+
+/* border-t / border-b 分隔线 */
+.theme-dark .border-alice-border {
+  border-color: var(--alice-border);
+}
+
+/* ━━ 业务组件 ━━ */
+
+/* 蛐蛐行（趣味互动组件）文字色 */
+.theme-dark .ququ-line {
+  color: var(--alice-muted);
+}
+
+/* ━━ Callout 提示块 ━━ */
+
+/* Callout 块暗色模式：各类型独立配色，保留颜色区分度 */
+
+/* note / info：蓝色系 */
+.theme-dark .callout-note,
+.theme-dark .callout-info {
+  background-color: rgba(59, 130, 246, 0.12) !important;
+  border-color: rgba(59, 130, 246, 0.35) !important;
+}
+.theme-dark .callout-note .text-blue-600,
+.theme-dark .callout-info .text-blue-600 {
+  color: #93c5fd !important;
+}
+
+/* tip / success：绿色系 */
+.theme-dark .callout-tip,
+.theme-dark .callout-success {
+  background-color: rgba(34, 197, 94, 0.1) !important;
+  border-color: rgba(34, 197, 94, 0.3) !important;
+}
+.theme-dark .callout-tip .text-green-600,
+.theme-dark .callout-success .text-green-600 {
+  color: #86efac !important;
+}
+
+/* warning：琥珀色系 */
+.theme-dark .callout-warning {
+  background-color: rgba(251, 191, 36, 0.12) !important;
+  border-color: rgba(251, 191, 36, 0.35) !important;
+}
+.theme-dark .callout-warning .text-amber-600 {
+  color: rgb(var(--alice-caution)) !important;
+}
+
+/* danger：红色系 */
+.theme-dark .callout-danger {
+  background-color: rgba(239, 68, 68, 0.12) !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
+}
+.theme-dark .callout-danger .text-red-600 {
+  color: #fca5a5 !important;
+}
+
+/* ━━ 硬编码颜色覆盖 ━━ */
+
+/* 硬编码浅色背景覆盖 → 统一 surface */
+.theme-dark .bg-\[\#EBE8E2\],
+.theme-dark .bg-\[\#F9F7F4\],
+.theme-dark .bg-\[\#f5f5f3\] {
+  background-color: var(--alice-surface) !important;
+}
+
+/* ━━ PlanCard 执行计划卡片（历史嵌入版）━━ */
+
+/* 状态高亮背景：50 阶浅色在暗色下替换为低透明度 */
+.theme-dark .plan-card .bg-emerald-50\/60 {
+  background-color: rgba(52, 211, 153, 0.12) !important;
+}
+.theme-dark .plan-card .bg-amber-50\/60 {
+  background-color: rgba(251, 191, 36, 0.12) !important;
+}
+.theme-dark .plan-card .bg-red-50\/60 {
+  background-color: rgba(248, 113, 113, 0.12) !important;
+}
+/* 状态图标颜色在暗色下提亮 */
+.theme-dark .plan-card .text-emerald-500 { color: #6ee7b7 !important; }
+.theme-dark .plan-card .text-amber-500   { color: #fcd34d !important; }
+.theme-dark .plan-card .text-red-500     { color: #fca5a5 !important; }
+.theme-dark .plan-card .text-emerald-500\/70 { color: rgba(110, 231, 183, 0.65) !important; }
+.theme-dark .plan-card .text-red-500\/70    { color: rgba(252, 165, 165, 0.65) !important; }
+
+/* ━━ TaskFloatingPanel 执行计划浮动条（输入框上方）━━ */
+/* 背景：亮白色换为深色卡片，带轻微毛玻璃 */
+.theme-dark .task-floating-panel {
+  background-color: var(--alice-card) !important;
+  border-color: var(--alice-border) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* 标题文字 */
+.theme-dark .task-floating-panel .task-fp-title {
+  color: var(--alice-text) !important;
+  opacity: 0.85;
+}
+/* 当前步骤提示（次要文字） */
+.theme-dark .task-floating-panel .task-fp-step {
+  color: var(--alice-muted) !important;
+  opacity: 0.6;
+}
+/* 进度计数 */
+.theme-dark .task-floating-panel .task-fp-count {
+  color: var(--alice-muted) !important;
+  opacity: 0.7;
+}
+/* 关闭按钮 */
+.theme-dark .task-floating-panel .task-fp-close {
+  color: var(--alice-muted) !important;
+  opacity: 0.4;
+}
+.theme-dark .task-floating-panel .task-fp-close:hover {
+  opacity: 0.75;
+}
+/* 展开/收起箭头 */
+.theme-dark .task-floating-panel .task-fp-chevron {
+  color: var(--alice-muted) !important;
+  opacity: 0.4;
+}
+.theme-dark .task-floating-panel:hover .task-fp-chevron {
+  opacity: 0.7;
+}
+/* 进度条背景轨道 */
+.theme-dark .task-floating-panel .task-fp-track {
+  background-color: var(--alice-border) !important;
+  opacity: 0.5;
+}
+/* 分割线 */
+.theme-dark .task-floating-panel .task-fp-divider {
+  border-color: var(--alice-border) !important;
+}
+/* 任务列表项文字颜色 */
+.theme-dark .task-floating-panel .task-fp-item-active {
+  color: var(--alice-text) !important;
+  opacity: 0.85;
+}
+.theme-dark .task-floating-panel .task-fp-item-done {
+  color: var(--alice-muted) !important;
+  opacity: 0.5;
+}
+.theme-dark .task-floating-panel .task-fp-item-cancelled {
+  color: var(--alice-muted) !important;
+  opacity: 0.35;
+}
+/* in_progress 任务行高亮背景：蓝色浅底换为深色蓝 */
+.theme-dark .task-floating-panel .bg-blue-50\/60 {
+  background-color: rgba(96, 165, 250, 0.1) !important;
+}
+/* 状态图标颜色在暗色下提亮 */
+.theme-dark .task-floating-panel .text-emerald-400 { color: #6ee7b7 !important; }
+.theme-dark .task-floating-panel .text-blue-500   { color: #93c5fd !important; }
+.theme-dark .task-floating-panel .text-red-500    { color: #fca5a5 !important; }
+.theme-dark .task-floating-panel .text-emerald-500\/70 { color: rgba(110, 231, 183, 0.65) !important; }
+.theme-dark .task-floating-panel .text-red-500\/70    { color: rgba(252, 165, 165, 0.65) !important; }
+
+/* ━━ 小说进度 / 采访大纲浮动面板 ━━ */
+/* 背景：NovelProgressCard 和 InterviewOutlinePanel 使用 bg-white/95 + text-gray-*，
+ * 夜宴下需要统一覆盖为暗色卡片底 + 亮色文字。
+ * 设计意图：复用 task-floating-panel 的覆盖思路——容器换色、文字换色、边框换色。 */
+.theme-dark .novel-floating-panel,
+.theme-dark .interview-floating-panel {
+  background-color: var(--alice-card) !important;
+  border-color: var(--alice-border) !important;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2) !important;
+}
+.theme-dark .novel-floating-panel .text-gray-800,
+.theme-dark .novel-floating-panel .text-gray-900,
+.theme-dark .interview-floating-panel .text-gray-700,
+.theme-dark .interview-floating-panel .text-gray-800 {
+  color: var(--alice-text) !important;
+}
+.theme-dark .novel-floating-panel .text-gray-500,
+.theme-dark .novel-floating-panel .text-gray-600,
+.theme-dark .novel-floating-panel .text-gray-400,
+.theme-dark .interview-floating-panel .text-gray-400,
+.theme-dark .interview-floating-panel .text-gray-500,
+.theme-dark .interview-floating-panel .text-gray-600 {
+  color: var(--alice-muted) !important;
+}
+.theme-dark .novel-floating-panel .text-gray-300,
+.theme-dark .interview-floating-panel .text-gray-300 {
+  color: var(--alice-border) !important;
+}
+.theme-dark .novel-floating-panel .border-gray-200\/60,
+.theme-dark .novel-floating-panel .border-gray-100,
+.theme-dark .interview-floating-panel .border-gray-200\/60,
+.theme-dark .interview-floating-panel .border-gray-100 {
+  border-color: var(--alice-border) !important;
+}
+.theme-dark .novel-floating-panel .bg-gray-50,
+.theme-dark .novel-floating-panel .bg-gray-100,
+.theme-dark .novel-floating-panel .bg-gray-100\/50,
+.theme-dark .interview-floating-panel .bg-gray-50,
+.theme-dark .interview-floating-panel .bg-gray-100 {
+  background-color: var(--alice-surface, rgba(255, 255, 255, 0.05)) !important;
+}
+.theme-dark .novel-floating-panel .hover\:bg-gray-100:hover,
+.theme-dark .interview-floating-panel .hover\:bg-gray-100:hover {
+  background-color: var(--alice-hover) !important;
+}
+.theme-dark .novel-floating-panel .shadow-gray-200\/30,
+.theme-dark .interview-floating-panel .shadow-gray-200\/30 {
+  --tw-shadow-color: transparent !important;
+}
+.theme-dark .novel-floating-panel .from-white,
+.theme-dark .novel-floating-panel .via-white {
+  --tw-gradient-from: var(--alice-card) !important;
+  --tw-gradient-via: var(--alice-card) !important;
+}
+
+/* ━━ Markdown prose 渲染 ━━ */
+
+/* Markdown 渲染内容中的强制文字色 */
+.theme-dark .prose,
+.theme-dark .prose * {
+  color: var(--alice-text);
+}
+
+/* ━━ 亮色强制区域（.light-force）━━ */
+/* 背景：旅行页等实物模拟 UI（洞洞板 + 拍立得）始终保持亮色，不跟随暗黑模式。
+ * 设计意图：在容器上加 .light-force 类并用 style 注入亮色 CSS 变量值，
+ * 同时用这组规则把 dark-overrides 的通用覆盖还原回来，避免 !important 互相干扰。 */
+
+/* bg-white 保持白色 */
+.theme-dark .light-force .bg-white {
+  background-color: #ffffff !important;
+}
+/* 文字色恢复亮色值 */
+.theme-dark .light-force .text-gray-500 { color: #6b7280 !important; }
+.theme-dark .light-force .text-gray-600 { color: #4b5563 !important; }
+.theme-dark .light-force .text-gray-700 { color: #374151 !important; }
+.theme-dark .light-force .text-gray-400 { color: #9ca3af !important; }
+.theme-dark .light-force .text-gray-300 { color: #d1d5db !important; }
+.theme-dark .light-force .text-gray-800 { color: #1f2937 !important; }
+/* 背景色恢复 */
+.theme-dark .light-force .bg-gray-100 { background-color: #f3f4f6 !important; }
+.theme-dark .light-force .bg-gray-50 { background-color: #f9fafb !important; }
+/* 边框色恢复 */
+.theme-dark .light-force .border-gray-200 { border-color: #e5e7eb !important; }
+/* 阴影恢复正常 */
+.theme-dark .light-force .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05) !important; }
+.theme-dark .light-force .shadow-md { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1) !important; }
+.theme-dark .light-force .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1) !important; }
+.theme-dark .light-force .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1) !important; }
+.theme-dark .light-force .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25) !important; }
+/* 通用兜底：.light-force 内 border-color 不被暗黑模式全局覆盖 */
+.theme-dark .light-force :where(*),
+.theme-dark .light-force :where(*::before),
+.theme-dark .light-force :where(*::after) {
+  border-color: rgba(220, 220, 220, 0.45);
+}

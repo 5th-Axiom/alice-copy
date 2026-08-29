@@ -1,0 +1,45 @@
+/*
+ * 抽奖揭晓组件样式。
+ * 彩带庆祝已改用 canvas-confetti 库（Canvas 逐帧物理模拟），
+ * 不再需要手写 DOM 彩带 keyframes；本文件只保留金额滚动与定格样式。
+ */
+
+.redeem-lottery-amount {
+  min-height: 2rem;
+  color: var(--alice-accent);
+  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 2rem;
+  will-change: transform, opacity;
+}
+
+.redeem-lottery-amount.is-revealing {
+  color: var(--alice-muted);
+  opacity: 0.72;
+}
+
+.redeem-lottery-amount.is-settled {
+  animation: redeem-lottery-settle 350ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+@keyframes redeem-lottery-settle {
+  from {
+    opacity: 0.68;
+    transform: scale(1.24);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .redeem-lottery-amount {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

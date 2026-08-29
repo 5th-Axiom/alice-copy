@@ -1,0 +1,21 @@
+/* ── Provider 设置卡片 ──
+ * 用途：设置页中 AI 服务商（Provider）卡片的配色
+ * 作用域：.provider-card 容器及内部模型标签
+ */
+
+/* 卡片背景：亮色奶白 / 暗色深灰 */
+.provider-card {
+  background-color: #F0EEE9;
+}
+.theme-dark .provider-card {
+  background-color: #1f1f1f;
+}
+
+/* 未选中的模型 tag：亮色浅灰 / 暗色带微透明边框 */
+.model-tag-unselected {
+  background-color: #E8E6E0;
+}
+.theme-dark .model-tag-unselected {
+  background-color: #313237;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}

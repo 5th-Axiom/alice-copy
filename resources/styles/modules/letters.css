@@ -1,0 +1,237 @@
+/* ── 面板内容色彩变量（思绪 / 信箱 / 读书笔记共用） ── */
+
+:root {
+  --panel-card-bg: #FFFFFF;
+  --panel-card-border: rgba(0,0,0,0.06);
+  --panel-card-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  --panel-title: #1A1714;
+  --panel-body: #3A3028;
+  --panel-body-secondary: #6B6058;
+  --panel-body-tertiary: #44392E;
+  --panel-label: #B8A888;
+  --panel-label-secondary: #A09585;
+  --panel-label-tertiary: #9B8B7B;
+  --panel-label-faint: #CBC3B5;
+  --panel-divider: rgba(0,0,0,0.04);
+  --panel-divider-strong: rgba(0,0,0,0.06);
+  --panel-tag-bg: rgba(0,0,0,0.03);
+  --panel-tag-text: #5C5347;
+  --panel-accent: #4A7FA5;
+  --panel-accent-bg: rgba(74,127,165,0.08);
+  --panel-hover-bg: rgba(0,0,0,0.04);
+  --panel-action-text: #9B8B7B;
+  --panel-empty-icon-bg: rgba(74,127,165,0.06);
+
+  /* 信箱专用 */
+  --letter-paper-bg: #FFFCF5;
+  --letter-paper-border: rgba(210,195,170,0.3);
+  --letter-paper-shadow: 0 1px 3px rgba(160,140,110,0.08), 0 8px 32px rgba(160,140,110,0.10), 0 0 0 1px rgba(210,195,170,0.3);
+  --letter-deco-gradient: linear-gradient(90deg, #E8D5B8, #D4BC96, #E8D5B8);
+  --letter-date-color: #B8A888;
+  --letter-title-color: #3A3226;
+  --letter-body-color: #44392E;
+  --letter-line-pattern: rgba(200,185,160,0.13);
+  --letter-list-bg: linear-gradient(135deg, #FBF8F1 0%, #F5EFE2 100%);
+  --letter-list-bg-read: linear-gradient(135deg, rgba(245,241,233,0.5) 0%, rgba(240,235,225,0.4) 100%);
+  --letter-list-shadow: 0 1px 8px rgba(180,170,150,0.12), 0 0 0 1px rgba(210,200,180,0.25);
+  --letter-list-shadow-read: 0 0 0 1px rgba(210,200,180,0.15);
+  --letter-list-shadow-hover: 0 2px 12px rgba(180,170,150,0.15), 0 0 0 1px rgba(210,200,180,0.3);
+  --letter-list-title: #3D3529;
+  --letter-list-excerpt: rgba(80,72,60,0.6);
+  --letter-icon-bg: rgba(200,185,155,0.2);
+  --letter-icon-bg-read: rgba(200,185,155,0.1);
+  --letter-icon-stroke: #A09070;
+  --letter-icon-stroke-read: #B8B0A0;
+  --letter-unread-dot: #C8956A;
+  --letter-att-bg: rgba(245,241,233,0.5);
+  --letter-att-border: rgba(210,195,170,0.25);
+  --letter-att-card-bg: rgba(255,252,245,0.8);
+  --letter-btn-color: #8B7D6B;
+  --letter-btn-bg: rgba(200,185,155,0.1);
+  --letter-btn-border: rgba(200,185,155,0.2);
+  --letter-btn-hover: rgba(200,185,155,0.2);
+  --letter-reply-bg: #FFFCF5;
+  --letter-reply-shadow: 0 1px 3px rgba(160,140,110,0.06), 0 0 0 1px rgba(210,195,170,0.25);
+  --letter-reply-deco: linear-gradient(90deg, #D4BC96, #C8A878, #D4BC96);
+  --letter-reply-color: #44392E;
+  --letter-reply-placeholder: #C5B8A5;
+  --letter-reply-confirm-bg: #C8A878;
+  --letter-skeleton-bg: rgba(245,241,233,0.6);
+  --letter-skeleton-line: rgba(210,206,196,0.4);
+
+  /* 读书笔记专用 */
+  --reading-shelf-bg: #F5F0E8;
+  --reading-shelf-border: rgba(0,0,0,0.06);
+  --reading-shelf-active: rgba(0,0,0,0.05);
+  --reading-card-bg: #FAFAF7;
+  --reading-card-shadow: 0 1px 4px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.04);
+  --reading-card-completion-bg: #F8FBF6;
+  --reading-card-completion-shadow: 0 1px 4px rgba(0,0,0,0.04), 0 0 0 1.5px rgba(123,155,107,0.35);
+  --reading-quote-bg: rgba(0,0,0,0.025);
+  --reading-quote-color: #6B6258;
+  --reading-tag-bg: rgba(0,0,0,0.04);
+  --reading-tag-color: #8B8078;
+  --reading-stat-bg: rgba(180,140,80,0.06);
+  --reading-stat-value: #A08050;
+  --reading-count-bg: rgba(180,140,80,0.12);
+  --reading-count-color: #A08050;
+  --reading-drag-handle: rgba(0,0,0,0.08);
+
+  /* 模态框通用 */
+  --modal-bg: rgba(255,253,250,0.92);
+  --modal-shadow: 0 20px 60px rgba(0,0,0,0.18);
+  --modal-overlay: rgba(0,0,0,0.25);
+  --modal-overlay-strong: rgba(26,23,20,0.45);
+
+  /* 反馈模态框 */
+  --feedback-modal-bg: rgba(252,250,247,0.97);
+
+  /* 思绪相关度标签 */
+  --rel-user-bg: rgba(14,82,212,0.07);
+  --rel-user-text: #3366BB;
+  --rel-alice-bg: rgba(139,128,120,0.08);
+  --rel-alice-text: #7A6F65;
+  --rel-guess-bg: rgba(0,0,0,0.03);
+  --rel-guess-text: #9B8B7B;
+}
+
+.theme-dark {
+  --panel-card-bg: #222327;
+  --panel-card-border: rgba(255,255,255,0.06);
+  --panel-card-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  --panel-title: #E8E6E3;
+  --panel-body: #D4D0CA;
+  --panel-body-secondary: #B0A89E;
+  --panel-body-tertiary: #C8C2BA;
+  --panel-label: #7A7468;
+  --panel-label-secondary: #8A847A;
+  --panel-label-tertiary: #8A847A;
+  --panel-label-faint: #5A5550;
+  --panel-divider: rgba(255,255,255,0.05);
+  --panel-divider-strong: rgba(255,255,255,0.06);
+  --panel-tag-bg: rgba(255,255,255,0.06);
+  --panel-tag-text: #B0A89E;
+  --panel-accent: #7DB8DD;
+  --panel-accent-bg: rgba(125,184,221,0.1);
+  --panel-hover-bg: rgba(255,255,255,0.05);
+  --panel-action-text: #8A847A;
+  --panel-empty-icon-bg: rgba(125,184,221,0.08);
+
+  --letter-paper-bg: #252628;
+  --letter-paper-border: rgba(255,255,255,0.08);
+  --letter-paper-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 8px 32px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.06);
+  --letter-deco-gradient: linear-gradient(90deg, #5A5040, #6A5A46, #5A5040);
+  --letter-date-color: #7A7468;
+  --letter-title-color: #E8E6E3;
+  --letter-body-color: #C8C2BA;
+  --letter-line-pattern: rgba(255,255,255,0.03);
+  --letter-list-bg: linear-gradient(135deg, #28292E 0%, #2A2B30 100%);
+  --letter-list-bg-read: linear-gradient(135deg, rgba(42,43,48,0.8) 0%, rgba(40,41,46,0.6) 100%);
+  --letter-list-shadow: 0 1px 8px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.06);
+  --letter-list-shadow-read: 0 0 0 1px rgba(255,255,255,0.04);
+  --letter-list-shadow-hover: 0 2px 12px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.08);
+  --letter-list-title: #E0DCD6;
+  --letter-list-excerpt: rgba(200,195,185,0.5);
+  --letter-icon-bg: rgba(255,255,255,0.08);
+  --letter-icon-bg-read: rgba(255,255,255,0.04);
+  --letter-icon-stroke: #8A847A;
+  --letter-icon-stroke-read: #6A6560;
+  --letter-unread-dot: #D4A878;
+  --letter-att-bg: rgba(255,255,255,0.04);
+  --letter-att-border: rgba(255,255,255,0.06);
+  --letter-att-card-bg: rgba(40,41,46,0.8);
+  --letter-btn-color: #9A9490;
+  --letter-btn-bg: rgba(255,255,255,0.05);
+  --letter-btn-border: rgba(255,255,255,0.08);
+  --letter-btn-hover: rgba(255,255,255,0.08);
+  --letter-reply-bg: #252628;
+  --letter-reply-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.06);
+  --letter-reply-deco: linear-gradient(90deg, #5A5040, #6A5A46, #5A5040);
+  --letter-reply-color: #C8C2BA;
+  --letter-reply-placeholder: #6A6560;
+  --letter-reply-confirm-bg: #7A6A50;
+  --letter-skeleton-bg: rgba(255,255,255,0.04);
+  --letter-skeleton-line: rgba(255,255,255,0.06);
+
+  --reading-shelf-bg: #1E1F22;
+  --reading-shelf-border: rgba(255,255,255,0.06);
+  --reading-shelf-active: rgba(255,255,255,0.06);
+  --reading-card-bg: #222327;
+  --reading-card-shadow: 0 1px 4px rgba(0,0,0,0.2), 0 0 0 1px rgba(255,255,255,0.04);
+  --reading-card-completion-bg: #222E25;
+  --reading-card-completion-shadow: 0 1px 4px rgba(0,0,0,0.2), 0 0 0 1.5px rgba(100,140,90,0.3);
+  --reading-quote-bg: rgba(255,255,255,0.03);
+  --reading-quote-color: #B0A89E;
+  --reading-tag-bg: rgba(255,255,255,0.06);
+  --reading-tag-color: #9A9490;
+  --reading-stat-bg: rgba(180,140,80,0.08);
+  --reading-stat-value: #D4B878;
+  --reading-count-bg: rgba(180,140,80,0.12);
+  --reading-count-color: #D4B878;
+  --reading-drag-handle: rgba(255,255,255,0.06);
+
+  --modal-bg: rgba(34,35,39,0.95);
+  --modal-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  --modal-overlay: rgba(0,0,0,0.5);
+  --modal-overlay-strong: rgba(0,0,0,0.6);
+
+  --feedback-modal-bg: rgba(34,35,39,0.97);
+
+  --rel-user-bg: rgba(125,184,221,0.1);
+  --rel-user-text: #7DB8DD;
+  --rel-alice-bg: rgba(154,149,144,0.1);
+  --rel-alice-text: #9A9590;
+  --rel-guess-bg: rgba(255,255,255,0.04);
+  --rel-guess-text: #8A847A;
+}
+
+/* 信箱回信文本框 placeholder */
+.letter-reply-textarea::placeholder {
+  color: var(--letter-reply-placeholder);
+}
+
+/* 信箱回信 Markdown 渲染 */
+.letter-reply-md blockquote {
+  border-left: 2.5px solid var(--letter-reply-confirm-bg);
+  padding: 0.15em 0 0.15em 0.8em;
+  margin: 0.4em 0;
+  color: var(--panel-label);
+}
+.letter-reply-md blockquote p { margin: 0; }
+.letter-reply-md p { margin: 0.3em 0; }
+
+/* 读书笔记 +1 高亮 */
+.reading-plus-one-highlight {
+  background-color: rgba(255, 220, 80, 0.18);
+  border-bottom: 1.5px solid rgba(180, 100, 80, 0.3);
+  padding-bottom: 1px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.reading-plus-one-highlight:hover {
+  background-color: rgba(255, 220, 80, 0.3);
+  border-bottom-color: rgba(180, 100, 80, 0.6);
+}
+
+/* 高斯模糊 */
+.reading-blur-block {
+  filter: blur(5px);
+  cursor: pointer;
+  transition: filter 0.2s ease;
+  border-radius: 2px;
+  display: inline;
+}
+.reading-blur-block:hover {
+  filter: blur(3px);
+}
+
+/* 信件面板高斯模糊 */
+.letter-blur-block {
+  filter: blur(5px);
+  cursor: pointer;
+  transition: filter 0.2s ease;
+  border-radius: 2px;
+  display: inline;
+}
+.letter-blur-block:hover {
+  filter: blur(3px);
+}

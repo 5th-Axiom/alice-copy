@@ -1,0 +1,84 @@
+/* ── 脑暴模式：全屏柔和中心光晕（Gemini风格暖琥珀） ──
+   背景：之前的边缘发光或输入框包裹都显得局促或突兀。
+   设计意图：参考 Gemini，使用极大面积、极低饱和度的中心放射柔光，
+   整个界面安静地染上一层极淡的暖琥珀色，没有硬边，没有阴影感。
+   保留下方 BrainstormHeader 卡片样式不动。 */
+.brainstorm-active {
+  position: relative;
+}
+
+/* 脑暴模式氛围光已移除：模式标识收敛到输入框本身（描边 + 淡底 + 柔光 ring，见 ChatInput），
+   对话面板保持干净。此处只保留「正文加粗橙底高亮」语义强调。 */
+
+/* ── 脑暴模式下的「加粗橙底高亮」 ──
+   设计意图：脑暴模式里 AI 抛出的核心脑洞或关键不同视角，用橙色高亮强化视觉层级。
+   约束：只命中 AI 气泡正文里的 <strong>，不影响用户气泡。 */
+.brainstorm-active .chat-font strong {
+  background: rgba(206, 156, 92, 0.12);
+  color: #c07c2a;
+  font-weight: 600;
+  padding: 0.5px 5px;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.theme-dark .brainstorm-active .chat-font strong {
+  background: rgba(224, 176, 110, 0.20);
+  color: #f8c88a;
+}
+
+/* ── BrainstormHeader 卡片 ── */
+.brainstorm-header {
+  background: var(--alice-surface);
+  border-radius: var(--alice-radius-md);
+  padding: 16px 20px;
+  position: relative;
+  margin-bottom: 12px;
+  animation: brainstorm-header-enter 400ms ease;
+}
+
+@keyframes brainstorm-header-enter {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.brainstorm-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 20px;
+  right: 20px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(91, 143, 185, 0.3),
+    rgba(139, 106, 174, 0.3),
+    rgba(201, 169, 110, 0.25),
+    rgba(192, 128, 136, 0.3),
+    rgba(74, 155, 127, 0.25)
+  );
+}
+
+.brainstorm-topic {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--alice-text);
+  margin: 6px 0 10px;
+  line-height: 1.4;
+}
+
+.brainstorm-participant-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── 参与者卡片（脑暴模式）── */
+/* 不使用左侧竖线，通过头像圆环颜色区分参与者 */
+.brainstorm-participant-card .subagent-avatar-ring {
+  border-color: var(--brainstorm-participant-color, var(--alice-border)) !important;
+  border-width: 2px;
+}
