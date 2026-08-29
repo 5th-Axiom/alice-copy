@@ -5,12 +5,50 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const root = path.resolve(__dirname, '..');
+const activeVendorRoots = ['app/out', 'src-recovered', 'resources'];
+const activeVendorTextExtensions = new Set([
+  '.css',
+  '.html',
+  '.js',
+  '.json',
+  '.mjs',
+  '.cjs',
+  '.plist',
+  '.yaml',
+  '.yml',
+]);
+const vendorGuardFiles = new Set([
+  'app/out/main/vendor-worker-network-guard.cjs',
+  'app/out/renderer/assets/vendor-network-guard.js',
+]);
+
+function collectActiveVendorNetworkTargets() {
+  const targets = [];
+  const visit = (absolute) => {
+    const stat = fs.statSync(absolute);
+    if (stat.isDirectory()) {
+      for (const name of fs.readdirSync(absolute)) visit(path.join(absolute, name));
+      return;
+    }
+    const relative = path.relative(root, absolute);
+    if (
+      activeVendorTextExtensions.has(path.extname(relative).toLowerCase()) &&
+      !vendorGuardFiles.has(relative)
+    ) {
+      targets.push(relative);
+    }
+  };
+  for (const relative of activeVendorRoots) visit(path.join(root, relative));
+  return targets.sort();
+}
+
 const required = [
   'app/package.alice-original.json',
   'app/main-recovered.cjs',
   'app/out/main/index.js',
   'app/out/main/index.recovered.js',
   'app/out/main/agent-worker.js',
+  'app/out/main/vendor-worker-network-guard.cjs',
   'app/out/main/localEmbedding-worker.js',
   'app/out/main/chunks/taH-CJ6-.js',
   'app/out/preload/index.cjs',
@@ -18,6 +56,7 @@ const required = [
   'app/out/renderer/assets/index-ByVwKJPo.js',
   'app/out/renderer/assets/a2a4-model-runtime.css',
   'app/out/renderer/assets/a2a4-model-runtime.js',
+  'app/out/renderer/assets/vendor-network-guard.js',
   'app/node_modules/better-sqlite3/build/Release/better_sqlite3.node',
   'app/node_modules/sharp/build/Release/sharp-darwin-arm64v8.node',
   'src-recovered/main/index.js',
@@ -34,6 +73,7 @@ const required = [
   'vendor-release/renderer-assets/page-settings-B9ulZ7KG.js',
   'vendor-release/renderer-assets/index-ByVwKJPo.js',
   'scripts/patch-a2a4-model-config.cjs',
+  'scripts/patch-vendor-network.cjs',
   'scripts/patch-login-gate.cjs',
 ];
 
@@ -57,7 +97,6 @@ if (original.version !== '0.5.44' || recovered.main !== 'main-recovered.cjs') {
 const exactReleaseFiles = new Map([
   ['app/out/preload/index.cjs', '5e6b564adce4f9ac292c9f7dabc698eead3b5ac6065c263171101ec93e45fbc7'],
   ['vendor-release/renderer-assets/index-ByVwKJPo.js', '27f3f23b177660eba025f3099b626bed28b3dbfea4df953ba7c89c5388a32462'],
-  ['app/out/main/agent-worker.js', '9d72a59ebaa115aaf55567d0b394d71bb2769e4f6ca47ec66b49cc9b6c851d99'],
   ['app/out/main/localEmbedding-worker.js', '363252d3830c30d71946059d435e80aaee75477903083952db8d5cebf3ba49a9'],
   ['vendor-release/renderer-assets/page-settings-B9ulZ7KG.js', '76a4e4ddfce963b14b607820df05edca9953339b13c5b6523248be729f78abbe'],
 ]);
@@ -142,6 +181,51 @@ const recoveredMain = fs.readFileSync(
   path.join(root, 'app/out/main/index.recovered.js'),
   'utf8',
 );
+const recoveredBootstrap = fs.readFileSync(
+  path.join(root, 'app/main-recovered.cjs'),
+  'utf8',
+);
+const vendorNetworkGuard = fs.readFileSync(
+  path.join(root, 'app/out/renderer/assets/vendor-network-guard.js'),
+  'utf8',
+);
+const vendorWorkerNetworkGuard = fs.readFileSync(
+  path.join(root, 'app/out/main/vendor-worker-network-guard.cjs'),
+  'utf8',
+);
+const activeAgentWorker = fs.readFileSync(
+  path.join(root, 'app/out/main/agent-worker.js'),
+  'utf8',
+);
+const activeVendorNetworkTargets = collectActiveVendorNetworkTargets();
+for (const relative of activeVendorNetworkTargets) {
+  const source = fs.readFileSync(path.join(root, relative), 'utf8');
+  if (/(?:^|[./@])miyang\.(?:cn|ai)(?:\b|$)/i.test(source)) {
+    console.error(
+      `Recovery verification failed: an Alice/Miyang vendor endpoint remains active in ${relative}`,
+    );
+    process.exit(1);
+  }
+}
+if (
+  !recoveredBootstrap.includes('VENDOR_API_DISABLED_CODE') ||
+  !recoveredBootstrap.includes('recoveredInstallNodeRequestGuard') ||
+  !recoveredBootstrap.includes('recoveredInstallUndiciGuards') ||
+  !recoveredBootstrap.includes('onBeforeRequest') ||
+  !vendorNetworkGuard.includes('XMLHttpRequest.prototype.open') ||
+  !vendorNetworkGuard.includes('navigator.sendBeacon') ||
+  !vendorNetworkGuard.includes('__aliceVendorNetworkGuard') ||
+  !vendorWorkerNetworkGuard.includes('guardRequestModule') ||
+  !vendorWorkerNetworkGuard.includes('guardUndici') ||
+  !activeAgentWorker.startsWith(
+    `'use strict';require("./vendor-worker-network-guard.cjs");`,
+  )
+) {
+  console.error(
+    'Recovery verification failed: the main or renderer legacy-vendor firewall is absent.',
+  );
+  process.exit(1);
+}
 if (
   !recoveredMain.includes('[Chat] recovered client: login compliance gate bypass active') ||
   recoveredMain.includes('error: "compliance_gate_blocked"')
@@ -151,7 +235,7 @@ if (
 }
 if (
   !recoveredMain.includes('ALICE_RECOVERED_A2A4_CONFIG') ||
-  !recoveredMain.includes('a2a4ModelProfileVersion: 3') ||
+  !recoveredMain.includes('a2a4ModelProfileVersion: 4') ||
   !recoveredMain.includes('defaultModelId: _a2a4High') ||
   !recoveredMain.includes('dynamicModels: _a2a4DynamicModels') ||
   !recoveredMain.includes('miyang: false')
@@ -191,7 +275,7 @@ const a2a4Runtime = fs.readFileSync(
   'utf8',
 );
 if (
-  !a2a4Runtime.includes('const PROFILE_VERSION = 3') ||
+  !a2a4Runtime.includes('const PROFILE_VERSION = 4') ||
   !a2a4Runtime.includes('dynamicModels[PROVIDER_ID]') ||
   !a2a4Runtime.includes('officialDeepSeekBaseUrl') ||
   !a2a4Runtime.includes('const { apiKey: _discardedApiKey, ...safeProfile }') ||
@@ -210,7 +294,8 @@ const rendererHtml = fs.readFileSync(
 );
 if (
   !rendererHtml.includes('./assets/a2a4-model-runtime.css') ||
-  !rendererHtml.includes('./assets/a2a4-model-runtime.js')
+  !rendererHtml.includes('./assets/a2a4-model-runtime.js') ||
+  !rendererHtml.includes('./assets/vendor-network-guard.js')
 ) {
   console.error('Recovery verification failed: the visual model runtime is not mounted.');
   process.exit(1);
@@ -220,7 +305,7 @@ console.log(`Alice package: ${original.version}`);
 console.log('Electron ABI target: 35.7.5 / Node modules ABI 133');
 console.log('Main, preload, renderer, workers, and native modules: present');
 console.log('Recovered source views and external runtime resources: present');
-console.log('Critical release preload/renderer/worker hashes: exact');
+console.log('Critical release preload/renderer hashes: exact; Agent Worker guard: active');
 console.log(
   'Recovered-client shared renderer gates (5 entry points), fallback modal, in-chat card, and agent-chat gate: bypassed',
 );
@@ -228,4 +313,7 @@ console.log('DeepSeek in the standard-mode titlebar selector: visible; Miyang gr
 console.log('A2A4 DeepSeek model profile, dynamic catalog, and visual settings panel: present');
 console.log(
   'DeepSeek secret isolation, least-key selection, official-endpoint lock, redacted logs, and disabled remote error reports: active',
+);
+console.log(
+  'Legacy Alice/Miyang endpoints: removed from active files; main/renderer/Agent Worker network firewall and friendly fallback: active',
 );

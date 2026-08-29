@@ -16,11 +16,13 @@ if pgrep -f '/Applications/Alice.app/Contents/MacOS/Alice' >/dev/null; then
 fi
 
 mkdir -p "$chromium_data"
+node "$project_root/scripts/patch-vendor-network.cjs"
 node "$project_root/scripts/patch-login-gate.cjs"
 node "$project_root/scripts/patch-a2a4-model-config.cjs"
 "$project_root/scripts/link-runtime-resources.sh"
 
 ALICE_RECOVERED_A2A4_CONFIG=1 \
+ALICE_VENDOR_NETWORK_DISABLED=1 \
 ALICE_RECOVERED_USE_EXISTING_PROFILE=1 \
   "$electron_bin" \
   "$project_root/app" \

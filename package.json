@@ -8,6 +8,7 @@
     "start:profile": "./scripts/start-existing-profile.sh",
     "patch:login-gate": "node ./scripts/patch-login-gate.cjs",
     "restore:login-gate": "node ./scripts/patch-login-gate.cjs --restore",
+    "patch:vendor-network": "node ./scripts/patch-vendor-network.cjs",
     "patch:a2a4-model": "node ./scripts/patch-a2a4-model-config.cjs",
     "restore:a2a4-model": "node ./scripts/patch-a2a4-model-config.cjs --restore",
     "verify": "node ./scripts/verify-recovery.cjs"

@@ -2,7 +2,7 @@
   "use strict";
 
   const PANEL_ID = "a2a4-model-runtime";
-  const PROFILE_VERSION = 3;
+  const PROFILE_VERSION = 4;
   const PROVIDER_ID = "deepseek";
   const OFFICIAL_BASE_URL = "https://api.deepseek.com/v1";
   const DEFAULTS = Object.freeze({
@@ -279,6 +279,8 @@
     };
     const patch = {
       a2a4ModelProfileVersion: PROFILE_VERSION,
+      aliceVendorNetworkDisabled: true,
+      disableAutoUpdate: true,
       a2a4ModelProfile: { ...safeProfile, baseUrl: OFFICIAL_BASE_URL, updatedAt: new Date().toISOString() },
       defaultModelId: high,
       lastSelectedModelId: high,

@@ -275780,7 +275780,7 @@ function cK() {
       pipellm_claude: "https://console.pipellm.ai/billing",
       xiaomi: "https://platform.xiaomimimo.com/console/balance",
       xiaomi_coding: "https://platform.xiaomimimo.com/console/balance",
-      miyang: "https://account.miyang.cn/console/recharge",
+      miyang: "https://vendor-disabled.invalid/console/recharge",
     },
     di = b.useRef(null),
     In = De.map((ne) => ne.id).join(","),
@@ -281009,7 +281009,7 @@ function xmt({ surveyId: n, onClose: e }) {
     (async () => {
       try {
         const I = await (
-          await fetch(`https://alice.miyang.cn/api/survey/${n}`)
+          await fetch(`https://vendor-disabled.invalid/api/survey/${n}`)
         ).json();
         I.ok ? i(I.survey) : S(I.error || "加载失败");
       } catch (E) {
@@ -281053,7 +281053,7 @@ function xmt({ surveyId: n, onClose: e }) {
           const E = (await window.alice?.getDeviceId?.()) || "",
             I = (await window.alice?.getVersion?.()) || "",
             T = await (
-              await fetch(`https://alice.miyang.cn/api/survey/${n}/submit`, {
+              await fetch(`https://vendor-disabled.invalid/api/survey/${n}/submit`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -281069,7 +281069,7 @@ function xmt({ surveyId: n, onClose: e }) {
               if (M?.miyangUserId)
                 try {
                   (await fetch(
-                    `https://alice.miyang.cn/api/survey/${T.response_id}/claim`,
+                    `https://vendor-disabled.invalid/api/survey/${T.response_id}/claim`,
                     {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
@@ -281099,7 +281099,7 @@ function xmt({ surveyId: n, onClose: e }) {
       async (E) => {
         try {
           const I = (await window.alice?.getDeviceId?.()) || "";
-          (await fetch(`https://alice.miyang.cn/api/survey/${f}/claim`, {
+          (await fetch(`https://vendor-disabled.invalid/api/survey/${f}/claim`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ device_id: I, miyang_user_id: E }),
@@ -281509,7 +281509,7 @@ function bmt({ rewards: n, onAck: e, onClose: t }) {
                     l.jsx("button", {
                       onClick: () =>
                         window.alice?.openExternal?.(
-                          "https://account.miyang.cn",
+                          "https://vendor-disabled.invalid",
                         ),
                       style: {
                         background: "none",
@@ -281571,7 +281571,7 @@ function _mt() {
       async (m) => {
         try {
           const x = (await window.alice?.getDeviceId?.()) || "";
-          await fetch(`https://alice.miyang.cn/api/survey/reward/${m}/ack`, {
+          await fetch(`https://vendor-disabled.invalid/api/survey/reward/${m}/ack`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ device_id: x }),
@@ -281636,7 +281636,7 @@ function _mt() {
               try {
                 const _ = (await window.alice?.getDeviceId?.()) || "";
                 (await fetch(
-                  `https://alice.miyang.cn/api/survey/${m.response_id}/claim`,
+                  `https://vendor-disabled.invalid/api/survey/${m.response_id}/claim`,
                   {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
@@ -281850,7 +281850,7 @@ function Smt() {
       window.alice?.installUpdate?.();
     }, []),
     v = b.useCallback(() => {
-      window.alice?.openExternal?.("https://alice.miyang.cn", {
+      window.alice?.openExternal?.("https://vendor-disabled.invalid", {
         preferSystemBrowser: !0,
       });
     }, []),
@@ -282131,17 +282131,17 @@ function kmt() {
     r = (a) => {
       a.preventDefault();
       try {
-        window.alice?.openExternal?.("https://miyang.cn/privacy");
+        window.alice?.openExternal?.("https://vendor-disabled.invalid/privacy");
       } catch {
-        window.open("https://miyang.cn/privacy", "_blank");
+        window.open("https://vendor-disabled.invalid/privacy", "_blank");
       }
     },
     o = (a) => {
       a.preventDefault();
       try {
-        window.alice?.openExternal?.("mailto:connect@miyang.ai");
+        window.alice?.openExternal?.("mailto:connect@vendor-disabled.invalid");
       } catch {
-        window.open("mailto:connect@miyang.ai", "_blank");
+        window.open("mailto:connect@vendor-disabled.invalid", "_blank");
       }
     };
   return t
@@ -282260,17 +282260,17 @@ function kmt() {
                         "flex items-center justify-center gap-2 mt-3 text-[11px] text-gray-400",
                       children: [
                         l.jsx("a", {
-                          href: "https://miyang.cn/privacy",
+                          href: "https://vendor-disabled.invalid/privacy",
                           onClick: r,
                           className: "hover:text-gray-600 transition-colors",
                           children: p(e.privacyPolicy, n),
                         }),
                         l.jsx("span", { children: "·" }),
                         l.jsx("a", {
-                          href: "mailto:connect@miyang.ai",
+                          href: "mailto:connect@vendor-disabled.invalid",
                           onClick: o,
                           className: "hover:text-gray-600 transition-colors",
-                          children: "connect@miyang.ai",
+                          children: "connect@vendor-disabled.invalid",
                         }),
                       ],
                     }),
@@ -284565,7 +284565,7 @@ function Xmt() {
             .then(async (w) => {
               if (!w) return;
               (e(w), t(w.id));
-              const S = v.url || `https://alice.miyang.cn/gallery/${v.uuid}`,
+              const S = v.url || `https://vendor-disabled.invalid/gallery/${v.uuid}`,
                 C = v.uuid || S.split("/").pop() || "";
               let k = "";
               const N = Q.getState().uiLanguage;

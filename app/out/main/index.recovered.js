@@ -2466,9 +2466,10 @@ async function Jr(_0x33b384, _0x35e7c4, _0x5bd8a1) {
   });
 }
 async function Qr() {
+  if (process.env.ALICE_VENDOR_NETWORK_DISABLED === "1") return null;
   try {
     const _0x6a4aaa = await e.net.fetch(
-      "https://dl.alice.miyang.cn/releases/latest.json?t=" + Date.now(),
+      "https://vendor-disabled.invalid/releases/latest.json?t=" + Date.now(),
     );
     if (!_0x6a4aaa.ok) {
       return null;
@@ -2529,11 +2530,12 @@ e.ipcMain.on("events:track", (_0x2bcead, _0x139202) => {
 });
 let Xr = 0;
 const Zr = (
-  process.env.ALICE_BADGE_SERVER_URL || "https://alice.miyang.cn"
+  process.env.ALICE_BADGE_SERVER_URL || "https://vendor-disabled.invalid"
 ).replace(/\/+$/, "");
 let es = null;
 let ts = null;
 async function rs() {
+  if (process.env.ALICE_VENDOR_NETWORK_DISABLED === "1") return true;
   const _0x493fa4 = Date.now();
   if (_0x493fa4 - Xr < 1800000) {
     return !0;
@@ -2576,7 +2578,7 @@ async function rs() {
     Xr = _0x493fa4;
     try {
       const _0x1853fb = await e.net.fetch(
-        "https://alice.miyang.cn/api/activation/check?deviceId=" + _0x26e29b,
+        "https://vendor-disabled.invalid/api/activation/check?deviceId=" + _0x26e29b,
       );
       if (_0x1853fb.ok) {
         const _0x2835bc = await _0x1853fb.json();
@@ -4305,7 +4307,7 @@ e.app.whenReady().then(async () => {
   if (!process.env.ELECTRON_RENDERER_URL) {
     kt.setFeedURL({
       provider: "generic",
-      url: "https://dl.alice.miyang.cn/releases/",
+      url: "https://vendor-disabled.invalid/releases/",
     });
     kt.autoDownload = false;
     kt.autoInstallOnAppQuit = false;
@@ -11122,7 +11124,7 @@ gs(
           Authorization: "Bearer " + _0x482efb,
         };
         const _0x4a0997 = await fetch(
-          "https://miyang.cn/api/v1/websearch/simple-search?q=test",
+          "https://vendor-disabled.invalid/api/v1/websearch/simple-search?q=test",
           {
             headers: _0x2c71f5,
             signal: AbortSignal.timeout(15000),
@@ -12849,7 +12851,7 @@ gs(
         if (!_0x15cf5a) {
           return _0xe365a8("api_key_unavailable");
         }
-        const _0x13e299 = "https://miyang.cn/api/v1/alice/model-catalog";
+        const _0x13e299 = "https://vendor-disabled.invalid/api/v1/alice/model-catalog";
         const _0x4a61d5 = _0x58652b || pr?.getSettings()?.proxyUrl || undefined;
         const _0x50ad35 = _0x515cae(_0x13e299, "miyang")
           ? _0x4a61d5
@@ -12937,7 +12939,7 @@ gs(
             .then(() => require("./chunks/taH-CJ6-.js"))
             .then((_0x3cc411) => _0x3cc411.runtime);
         const _0x385d4a =
-          "https://alice.miyang.cn/api/providers/tokendance/recommended-models";
+          "https://vendor-disabled.invalid/api/providers/tokendance/recommended-models";
         const _0x351b99 = pr?.getSettings()?.proxyUrl || undefined;
         const _0x165dd3 = _0xf87c8c(_0x385d4a, "tokendance")
           ? _0x351b99
@@ -13417,7 +13419,7 @@ gs(
           {
             headers: {
               "X-App-Name": "Alice",
-              "X-Site-URL": "https://alice.miyang.cn",
+              "X-Site-URL": "https://vendor-disabled.invalid",
             },
           },
           _0x53a223,
@@ -13997,7 +13999,7 @@ gs("provider:getBalance", async (_0x3865b3, { providerId: _0x5421fc }) => {
       parse: _0x376769,
     },
     miyang: {
-      url: "https://miyang.cn/gateway/console/balance",
+      url: "https://vendor-disabled.invalid/gateway/console/balance",
       parse: (_0x4b4d53) => {
         const _0x5179e8 = parseFloat(_0x4b4d53?.balance_usd ?? "0");
         const _0x11d1d6 = {
@@ -14114,7 +14116,9 @@ gs("settings:get", async () => {
     },
   ];
   const _a2a4NeedsRepair =
-    _recoveredSettings?.a2a4ModelProfileVersion !== 3 ||
+    _recoveredSettings?.a2a4ModelProfileVersion !== 4 ||
+    _recoveredSettings?.aliceVendorNetworkDisabled !== true ||
+    _recoveredSettings?.disableAutoUpdate !== true ||
     _recoveredSettings?.providerBaseUrlOverrides?.deepseek !==
       _a2a4OfficialBaseUrl ||
     !Array.isArray(_recoveredSettings?.dynamicModels?.deepseek) ||
@@ -14162,7 +14166,9 @@ gs("settings:get", async () => {
       },
     };
     await pr?.setSettings({
-      a2a4ModelProfileVersion: 3,
+      a2a4ModelProfileVersion: 4,
+      aliceVendorNetworkDisabled: true,
+      disableAutoUpdate: true,
       a2a4ModelProfile: _a2a4Profile,
       defaultModelId: _a2a4High,
       lastSelectedModelId: _a2a4High,
@@ -17566,6 +17572,12 @@ gs("sycophancyReminder:respond", async (_0x450b6f, _0xafdfaf) => {
   }
 });
 gs("updater:check", async () => {
+  if (process.env.ALICE_VENDOR_NETWORK_DISABLED === "1") {
+    return {
+      type: "error",
+      message: "该功能依赖 Alice/米羊旧云服务，已为隐私安全禁用；本次没有发送任何数据。",
+    };
+  }
   if (process.env.ELECTRON_RENDERER_URL) {
     return {
       type: "not-available",
@@ -17690,6 +17702,13 @@ gs("updater:checkHotfix", async () =>
       }),
 );
 gs("admin:checkIn", async () => {
+  if (process.env.ALICE_VENDOR_NETWORK_DISABLED === "1") {
+    return {
+      ok: false,
+      reason: "vendor_api_disabled",
+      message: "该功能依赖 Alice/米羊旧云服务，已为隐私安全禁用；本次没有发送任何数据。",
+    };
+  }
   Xr = 0;
   await rs();
   return {
@@ -17776,7 +17795,7 @@ gs("app:relaunch", async () => {
 gs("idea:ack", async (_0x57d711, { ideaUuid: _0xd8d799 }) => {
   try {
     const _0x4d7c86 =
-      "https://alice.miyang.cn/api/ideas/" +
+      "https://vendor-disabled.invalid/api/ideas/" +
       _0xd8d799 +
       "/ack?device_id=" +
       i.getDeviceId();
@@ -17797,7 +17816,7 @@ gs(
   async (_0x4f57cf, { popupId: _0x586a5b, eventType: _0x4277de }) => {
     try {
       const _0x1ca8ba = i.getDeviceId();
-      const _0x10c2da = "https://alice.miyang.cn/api/popup/event";
+      const _0x10c2da = "https://vendor-disabled.invalid/api/popup/event";
       const _0x244ff7 = {
         popup_id: _0x586a5b,
         device_id: _0x1ca8ba,
@@ -21917,7 +21936,7 @@ gs("tokenSubsidy:status", async () => {
   const _0x159b75 = i.getDeviceId();
   try {
     const _0x58ddcf = await e.net.fetch(
-      "https://alice.miyang.cn/api/token-subsidy/status?deviceId=" + _0x159b75,
+      "https://vendor-disabled.invalid/api/token-subsidy/status?deviceId=" + _0x159b75,
     );
     return await _0x58ddcf.json();
   } catch (_0x114177) {
@@ -21939,7 +21958,7 @@ gs(
         userName: _0x429f4a,
       };
       const _0x59368b = await e.net.fetch(
-        "https://alice.miyang.cn/api/token-subsidy/apply",
+        "https://vendor-disabled.invalid/api/token-subsidy/apply",
         {
           method: "POST",
           headers: {
@@ -23838,7 +23857,7 @@ gs("travel:shareJournal", async (_0xbf644f, _0x1bbb7d) => {
       .then(() => require("./chunks/taH-CJ6-.js"))
       .then((_0x5bf09e) => _0x5bf09e.deviceId);
     const _0xcda082 = _0x28b2a0();
-    const _0x555a25 = await fetch("https://alice.miyang.cn/api/journal/share", {
+    const _0x555a25 = await fetch("https://vendor-disabled.invalid/api/journal/share", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -23916,7 +23935,7 @@ gs("travel:privacyScan", async (_0x924fdc, _0x45237b) => {
       cos_html_key: _0x45237b.cosHtmlKey,
     };
     const _0x79335 = await fetch(
-      "https://alice.miyang.cn/api/journal/privacy-scan",
+      "https://vendor-disabled.invalid/api/journal/privacy-scan",
       {
         method: "POST",
         headers: {
@@ -23984,7 +24003,7 @@ gs("travel:reuploadRedacted", async (_0x585d05, _0x12e726) => {
       Authorization: "Bearer " + _0x51dfc6,
     };
     const _0x39128c = await e.net.fetch(
-      "https://alice.miyang.cn/api/sync/journal/upload",
+      "https://vendor-disabled.invalid/api/sync/journal/upload",
       {
         method: "POST",
         headers: _0x400638,
@@ -24037,7 +24056,7 @@ gs("travel:revokeJournal", async (_0x49f757, _0x1b6557) => {
       share_id: _0x1b6557.shareId,
     };
     const _0x4195ff = await fetch(
-      "https://alice.miyang.cn/api/journal/revoke",
+      "https://vendor-disabled.invalid/api/journal/revoke",
       {
         method: "POST",
         headers: _0x1bb7f6,
@@ -24703,7 +24722,7 @@ gs("ops:reportEvent", async (_0x4256bf, _0x177872) => {
     };
     return {
       ok: (
-        await e.net.fetch("https://alice.miyang.cn/api/ops/event", {
+        await e.net.fetch("https://vendor-disabled.invalid/api/ops/event", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -26460,7 +26479,7 @@ gs(
     }
   },
 );
-const Io = "https://alice.miyang.cn";
+const Io = "https://vendor-disabled.invalid";
 gs("gallery:submitItem", async (_0x262ce6, _0x56d08a) => {
   console.warn(
     "[gallery:submitItem] blocked legacy direct gallery publishing path",

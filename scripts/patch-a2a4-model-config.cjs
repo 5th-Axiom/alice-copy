@@ -92,7 +92,9 @@ const patchedSettingsHandler = `gs("settings:get", async () => {
     },
   ];
   const _a2a4NeedsRepair =
-    _recoveredSettings?.a2a4ModelProfileVersion !== 3 ||
+    _recoveredSettings?.a2a4ModelProfileVersion !== 4 ||
+    _recoveredSettings?.aliceVendorNetworkDisabled !== true ||
+    _recoveredSettings?.disableAutoUpdate !== true ||
     _recoveredSettings?.providerBaseUrlOverrides?.deepseek !==
       _a2a4OfficialBaseUrl ||
     !Array.isArray(_recoveredSettings?.dynamicModels?.deepseek) ||
@@ -140,7 +142,9 @@ const patchedSettingsHandler = `gs("settings:get", async () => {
       },
     };
     await pr?.setSettings({
-      a2a4ModelProfileVersion: 3,
+      a2a4ModelProfileVersion: 4,
+      aliceVendorNetworkDisabled: true,
+      disableAutoUpdate: true,
       a2a4ModelProfile: _a2a4Profile,
       defaultModelId: _a2a4High,
       lastSelectedModelId: _a2a4High,
@@ -546,8 +550,7 @@ const isLegacyA2a4SettingsHandler =
   currentSettingsHandler.includes(
     'console.log("[Alice Recovered] a2a4 model profile and catalog applied");',
   ) &&
-  !currentSettingsHandler.includes('miyang: []') &&
-  !currentSettingsHandler.includes('miyang: false');
+  !currentSettingsHandler.includes('a2a4ModelProfileVersion: 4');
 if (isLegacyA2a4SettingsHandler) {
   mainSource = replaceUnique(
     mainSource,
